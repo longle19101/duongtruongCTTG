@@ -1,40 +1,174 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Quản lý kết quả sát hạch</title>
-<style>
-*{box-sizing:border-box}
-body{
- margin:0;min-height:100vh;padding:24px;
- display:grid;place-items:center;
- background:#f3f6fb;color:#172033;
- font-family:Arial,sans-serif
-}
-main{
- width:min(100%,480px);padding:32px 26px;
- background:white;border-radius:20px;
- text-align:center;box-shadow:0 12px 36px #17203312
-}
-h1{font-size:24px}
-p{color:#667085;line-height:1.6}
-a{
- display:block;margin-top:24px;padding:15px;
- border-radius:12px;background:#155eef;
- color:white;text-decoration:none;font-weight:bold
-}
-small{display:block;margin-top:18px;color:#667085}
-</style>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root{font-family:Arial,sans-serif;color:#172033;background:#f3f6fb}
+    *{box-sizing:border-box}body{margin:0;padding:16px}
+    .wrap{max-width:1100px;margin:auto}.top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+    h1{font-size:23px;margin:8px 0}.muted{color:#667085;font-size:13px}
+    .card{background:white;border:1px solid #e5eaf2;border-radius:15px;padding:16px;margin:14px 0;box-shadow:0 3px 12px #1b36500a}
+    input,textarea,button{font:inherit;border-radius:10px;padding:11px;border:1px solid #d6deea;width:100%}
+    textarea{min-height:90px;resize:vertical}button{background:#155eef;color:white;border:0;font-weight:700;cursor:pointer}
+    button.secondary{background:#edf2ff;color:#1849a9}button.danger{background:#fff0f0;color:#b42318}
+    button:disabled{opacity:.5;cursor:wait}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat{background:#f7f9fc;padding:13px;border-radius:12px}
+    .stat b{display:block;font-size:25px;margin-top:5px}.tablewrap{overflow:auto}
+    table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid #edf0f5;font-size:14px}
+    th{color:#667085;background:#fafbfc}.pill{display:inline-block;padding:5px 9px;border-radius:20px;font-weight:bold;font-size:12px}
+    .pass{background:#e7f8ee;color:#067647}.fail{background:#ffebeb;color:#b42318}.wait{background:#fff4e5;color:#b54708}
+    .actions{display:flex;gap:6px}.actions button{width:auto;padding:7px 10px;font-size:12px}
+    .hidden{display:none!important}.error{color:#b42318;margin-top:8px}.success{color:#067647;margin-top:8px}
+    .shvlist{display:flex;gap:8px;flex-wrap:wrap}.shvlist span{background:#f1f5f9;border-radius:20px;padding:7px 10px;font-size:13px}
+    @media(max-width:700px){body{padding:10px}.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}h1{font-size:20px}}
+  </style>
 </head>
 <body>
-<main>
-<h1>Quản lý kết quả sát hạch</h1>
-<p>Quản lý SBD, sát hạch viên và kết quả ĐẬU/TRƯỢT.</p>
-<a href="https://script.google.com/macros/s/AKfycbwiqrY0vGo4-LFUiDtHdXrgMGqeOMCgdq3To08-S5bcg17zXH0CDVrGEMpUAn7eJO8R2g/exec">
-MỞ PHẦN MỀM
-</a>
-<small>Dữ liệu được lưu trữ trên Google Sheets.</small>
-</main>
+<div class="wrap">
+  <div class="top"><div><h1>Quản lý kết quả sát hạch</h1><div class="muted">Theo dõi SBD, số xe, sát hạch viên và kết quả</div></div><button id="logoutBtn" class="secondary hidden" style="width:auto">Đăng xuất</button></div>
+
+  <section id="loginCard" class="card">
+    <h2>Đăng nhập</h2>
+    <p class="muted">Nhập mã PIN quản trị để sử dụng phần mềm.</p>
+    <div class="grid" style="grid-template-columns:1fr auto"><input id="pin" type="password" inputmode="numeric" placeholder="Mã PIN"><button id="loginBtn" style="width:auto">Đăng nhập</button></div>
+    <div id="loginMsg" class="error"></div>
+  </section>
+
+  <main id="app" class="hidden">
+    <section class="card">
+      <div class="top"><div><b id="eventTitle">Đợt sát hạch</b><div class="muted">SBD được lưu dưới dạng văn bản để giữ số 0 ở đầu.</div></div><button id="refreshBtn" class="secondary" style="width:auto">Làm mới</button></div>
+    </section>
+
+    <section class="card">
+      <h3>Nhập lượt sát hạch</h3>
+      <div class="grid">
+        <div><label>Số xe</label><input id="vehicle" placeholder="Ví dụ: 51A-12345"></div>
+        <div><label>Tên sát hạch viên (SHV)</label><input id="shv" placeholder="Nhập tên SHV"></div>
+        <div><label>Số báo danh (1–6 SBD)</label><textarea id="sbds" placeholder="Nhập mỗi SBD một dòng hoặc cách nhau bằng dấu phẩy"></textarea></div>
+      </div>
+      <p class="muted">Có thể nhập nhiều SBD trong một lượt, tối đa 6 số.</p>
+      <button id="saveBtn">OK – Ghi nhận lượt nhập</button><div id="saveMsg"></div>
+    </section>
+
+    <section class="card">
+      <h3>Thống kê đợt sát hạch</h3>
+      <div class="stats">
+        <div class="stat">Tổng SBD<b id="total">0</b></div>
+        <div class="stat">Đậu<b id="passed">0</b></div>
+        <div class="stat">Trượt<b id="failed">0</b></div>
+        <div class="stat">Đang chờ<b id="waiting">0</b></div>
+      </div>
+      <p id="rates" class="muted"></p>
+      <h4>Số SBD theo sát hạch viên</h4><div id="shvStats" class="shvlist"></div>
+    </section>
+
+    <section class="card">
+      <div class="top"><h3>Danh sách SBD</h3><input id="filter" placeholder="Tìm SBD, số xe hoặc SHV" style="max-width:300px"></div>
+      <div class="tablewrap"><table><thead><tr><th>SBD</th><th>Số xe</th><th>SHV</th><th>Thời điểm nhập</th><th>Kết quả</th><th>Thao tác</th></tr></thead><tbody id="rows"></tbody></table></div>
+      <div id="empty" class="muted">Chưa có SBD nào trong đợt này.</div>
+    </section>
+
+    <section class="card">
+      <h3>Quản lý đợt sát hạch</h3>
+      <div class="grid"><input id="eventId" placeholder="Mã đợt, ví dụ SAT_HACH_002"><input id="eventName" placeholder="Tên đợt sát hạch"><button id="eventBtn">Chuyển sang đợt mới</button></div>
+      <p class="muted">Đợt mới có dữ liệu riêng. Các đợt cũ vẫn được giữ nguyên trong Google Sheets.</p>
+    </section>
+
+    <section class="card">
+      <h3>Đổi mã PIN</h3>
+      <div class="grid"><input id="oldPin" type="password" inputmode="numeric" placeholder="PIN hiện tại"><input id="newPin" type="password" inputmode="numeric" placeholder="PIN mới (6–12 số)"><button id="pinBtn">Đổi PIN</button></div>
+      <p class="muted">PIN mặc định ban đầu là 123456. Hãy đổi ngay sau lần đăng nhập đầu tiên.</p>
+    </section>
+  </main>
+</div>
+<script>
+  let token = '';
+  let records = [];
+  const $ = id => document.getElementById(id);
+  function callServer(fn, ...args) {
+    return new Promise((resolve,reject) => {
+      google.script.run.withSuccessHandler(resolve).withFailureHandler(e => reject(new Error(e.message || e)))[fn](...args);
+    });
+  }
+  function msg(id,text,kind){$(id).className=kind||'';$(id).textContent=text||'';}
+  $('loginBtn').onclick = async () => {
+    $('loginBtn').disabled=true; msg('loginMsg','Đang kiểm tra...');
+    try {
+      const res=await callServer('login',$('pin').value);
+      token=res.token; $('loginCard').classList.add('hidden'); $('app').classList.remove('hidden'); $('logoutBtn').classList.remove('hidden');
+      await refresh();
+    } catch(e){msg('loginMsg',e.message,'error');}
+    $('loginBtn').disabled=false;
+  };
+  $('pin').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginBtn').click();});
+  $('logoutBtn').onclick=async()=>{try{await callServer('logout',token);}catch(e){} token='';$('app').classList.add('hidden');$('logoutBtn').classList.add('hidden');$('loginCard').classList.remove('hidden');$('pin').value='';};
+  $('refreshBtn').onclick=refresh;
+  $('saveBtn').onclick=async()=>{
+    $('saveBtn').disabled=true;msg('saveMsg','Đang lưu...');
+    try{
+      const res=await callServer('saveBatch',token,{sbds:$('sbds').value,vehicle:$('vehicle').value,shv:$('shv').value});
+      $('sbds').value='';msg('saveMsg','Đã ghi nhận '+res.count+' SBD.','success');await refresh();
+    }catch(e){msg('saveMsg',e.message,'error');}
+    $('saveBtn').disabled=false;
+  };
+  $('eventBtn').onclick=async()=>{
+    if(!confirm('Chuyển sang đợt sát hạch mới?'))return;
+    try{await callServer('createEvent',token,$('eventId').value,$('eventName').value);$('eventId').value='';$('eventName').value='';await refresh();alert('Đã chuyển đợt sát hạch.');}
+    catch(e){alert(e.message);}
+  };
+  $('pinBtn').onclick=async()=>{
+    try{await callServer('changePin',token,$('oldPin').value,$('newPin').value);$('oldPin').value='';$('newPin').value='';alert('Đổi PIN thành công.');}
+    catch(e){alert(e.message);}
+  };
+  $('filter').addEventListener('input',renderRows);
+
+  async function refresh(){
+    try{
+      const data=await callServer('getAppData',token);
+      records=data.records||[];$('eventTitle').textContent=data.eventName+' ('+data.eventId+')';
+      renderStats();renderRows();
+    }catch(e){alert(e.message);if(e.message.includes('đăng nhập'))$('logoutBtn').click();}
+  }
+  function renderStats(){
+    const total=records.length, pass=records.filter(r=>r.result==='PASS').length, fail=records.filter(r=>r.result==='FAIL').length, wait=total-pass-fail;
+    $('total').textContent=total;$('passed').textContent=pass;$('failed').textContent=fail;$('waiting').textContent=wait;
+    $('rates').textContent='Tỷ lệ đậu: '+(total?(pass/total*100).toFixed(1):'0')+'%  •  Tỷ lệ trượt: '+(total?(fail/total*100).toFixed(1):'0')+'%';
+    const counts={};records.forEach(r=>{const k=r.shv||'(Chưa có tên)';counts[k]=(counts[k]||0)+1;});
+    $('shvStats').innerHTML=Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([k,v])=>'<span>'+esc(k)+': <b>'+v+'</b></span>').join('')||'<span>Chưa có dữ liệu</span>';
+  }
+  function renderRows(){
+    const q=$('filter').value.trim().toLowerCase();
+    const list=records.filter(r=>(r.sbd+' '+r.vehicle+' '+r.shv).toLowerCase().includes(q));
+    $('empty').style.display=list.length?'none':'block';
+    $('rows').innerHTML=list.map(r=>{
+      const old=(Date.now()-new Date(r.createdAt).getTime())>3600000 && !r.result;
+      const status=r.result==='PASS'?'<span class="pill pass">ĐẬU</span>':r.result==='FAIL'?'<span class="pill fail">TRƯỢT</span>':'<span class="pill wait">'+(old?'QUÁ 1 GIỜ':'ĐANG CHỜ')+'</span>';
+      const date=r.createdAt?new Date(r.createdAt).toLocaleString('vi-VN'):'';
+      return '<tr><td><b>'+esc(r.sbd)+'</b></td><td>'+esc(r.vehicle)+'</td><td>'+esc(r.shv)+'</td><td>'+date+'</td><td>'+status+'</td><td><div class="actions"><button data-id="'+esc(r.id)+'" data-action="PASS">Đậu</button><button class="danger" data-id="'+esc(r.id)+'" data-action="FAIL">Trượt</button><button class="secondary" data-id="'+esc(r.id)+'" data-action="DELETE">Xóa</button></div></td></tr>';
+    }).join('');
+    $('rows').querySelectorAll('button[data-action]').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        if(btn.dataset.action==='DELETE') removeRecord(btn.dataset.id);
+        else setResult(btn.dataset.id,btn.dataset.action);
+      });
+    });
+  }
+  async function setResult(id,result){
+    const r=records.find(x=>x.id===id);if(!r)return;
+    const label=result==='PASS'?'ĐẬU':'TRƯỢT';
+    if(r.result && r.result!==result && !confirm('SBD '+r.sbd+' đang có kết quả '+(r.result==='PASS'?'ĐẬU':'TRƯỢT')+'. Bạn có chắc muốn sửa thành '+label+'?'))return;
+    try{await callServer('updateResult',token,id,result);await refresh();}
+    catch(e){alert(e.message);}
+  }
+  async function removeRecord(id){
+    const r=records.find(x=>x.id===id);if(!r)return;
+    if(!confirm('Xóa SBD '+r.sbd+'? Bản ghi sẽ được ẩn khỏi danh sách và có thể khai báo lại.'))return;
+    try{await callServer('deleteRecord',token,id);await refresh();}
+    catch(e){alert(e.message);}
+  }
+  function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+</script>
 </body>
 </html>
