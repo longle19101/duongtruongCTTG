@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <base target="_top">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#155eef">
+  <title>Quản lý kết quả sát hạch</title>
   <style>
     :root{font-family:Arial,sans-serif;color:#172033;background:#f3f6fb}
     *{box-sizing:border-box}body{margin:0;padding:16px}
@@ -27,18 +28,33 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><div><h1>Quản lý kết quả sát hạch</h1><div class="muted">Theo dõi SBD, số xe, sát hạch viên và kết quả</div></div><button id="logoutBtn" class="secondary hidden" style="width:auto">Đăng xuất</button></div>
+  <div class="top">
+    <div>
+      <h1>Quản lý kết quả sát hạch</h1>
+      <div class="muted">Theo dõi SBD, số xe, sát hạch viên và kết quả</div>
+    </div>
+    <button id="logoutBtn" class="secondary hidden" style="width:auto">Đăng xuất</button>
+  </div>
 
   <section id="loginCard" class="card">
     <h2>Đăng nhập</h2>
     <p class="muted">Nhập mã PIN quản trị để sử dụng phần mềm.</p>
-    <div class="grid" style="grid-template-columns:1fr auto"><input id="pin" type="password" inputmode="numeric" placeholder="Mã PIN"><button id="loginBtn" style="width:auto">Đăng nhập</button></div>
+    <div class="grid" style="grid-template-columns:1fr auto">
+      <input id="pin" type="password" inputmode="numeric" placeholder="Mã PIN">
+      <button id="loginBtn" style="width:auto">Đăng nhập</button>
+    </div>
     <div id="loginMsg" class="error"></div>
   </section>
 
   <main id="app" class="hidden">
     <section class="card">
-      <div class="top"><div><b id="eventTitle">Đợt sát hạch</b><div class="muted">SBD được lưu dưới dạng văn bản để giữ số 0 ở đầu.</div></div><button id="refreshBtn" class="secondary" style="width:auto">Làm mới</button></div>
+      <div class="top">
+        <div>
+          <b id="eventTitle">Đợt sát hạch</b>
+          <div class="muted">SBD được lưu dưới dạng văn bản để giữ số 0 ở đầu.</div>
+        </div>
+        <button id="refreshBtn" class="secondary" style="width:auto">Làm mới</button>
+      </div>
     </section>
 
     <section class="card">
@@ -49,7 +65,8 @@
         <div><label>Số báo danh (1–6 SBD)</label><textarea id="sbds" placeholder="Nhập mỗi SBD một dòng hoặc cách nhau bằng dấu phẩy"></textarea></div>
       </div>
       <p class="muted">Có thể nhập nhiều SBD trong một lượt, tối đa 6 số.</p>
-      <button id="saveBtn">OK – Ghi nhận lượt nhập</button><div id="saveMsg"></div>
+      <button id="saveBtn">OK – Ghi nhận lượt nhập</button>
+      <div id="saveMsg"></div>
     </section>
 
     <section class="card">
@@ -61,93 +78,237 @@
         <div class="stat">Đang chờ<b id="waiting">0</b></div>
       </div>
       <p id="rates" class="muted"></p>
-      <h4>Số SBD theo sát hạch viên</h4><div id="shvStats" class="shvlist"></div>
+      <h4>Số SBD theo sát hạch viên</h4>
+      <div id="shvStats" class="shvlist"></div>
     </section>
 
     <section class="card">
-      <div class="top"><h3>Danh sách SBD</h3><input id="filter" placeholder="Tìm SBD, số xe hoặc SHV" style="max-width:300px"></div>
-      <div class="tablewrap"><table><thead><tr><th>SBD</th><th>Số xe</th><th>SHV</th><th>Thời điểm nhập</th><th>Kết quả</th><th>Thao tác</th></tr></thead><tbody id="rows"></tbody></table></div>
+      <div class="top">
+        <h3>Danh sách SBD</h3>
+        <input id="filter" placeholder="Tìm SBD, số xe hoặc SHV" style="max-width:300px">
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr><th>SBD</th><th>Số xe</th><th>SHV</th><th>Thời điểm nhập</th><th>Kết quả</th><th>Thao tác</th></tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
       <div id="empty" class="muted">Chưa có SBD nào trong đợt này.</div>
     </section>
 
     <section class="card">
       <h3>Quản lý đợt sát hạch</h3>
-      <div class="grid"><input id="eventId" placeholder="Mã đợt, ví dụ SAT_HACH_002"><input id="eventName" placeholder="Tên đợt sát hạch"><button id="eventBtn">Chuyển sang đợt mới</button></div>
+      <div class="grid">
+        <input id="eventId" placeholder="Mã đợt, ví dụ SAT_HACH_002">
+        <input id="eventName" placeholder="Tên đợt sát hạch">
+        <button id="eventBtn">Chuyển sang đợt mới</button>
+      </div>
       <p class="muted">Đợt mới có dữ liệu riêng. Các đợt cũ vẫn được giữ nguyên trong Google Sheets.</p>
     </section>
 
     <section class="card">
       <h3>Đổi mã PIN</h3>
-      <div class="grid"><input id="oldPin" type="password" inputmode="numeric" placeholder="PIN hiện tại"><input id="newPin" type="password" inputmode="numeric" placeholder="PIN mới (6–12 số)"><button id="pinBtn">Đổi PIN</button></div>
+      <div class="grid">
+        <input id="oldPin" type="password" inputmode="numeric" placeholder="PIN hiện tại">
+        <input id="newPin" type="password" inputmode="numeric" placeholder="PIN mới (6–12 số)">
+        <button id="pinBtn">Đổi PIN</button>
+      </div>
       <p class="muted">PIN mặc định ban đầu là 123456. Hãy đổi ngay sau lần đăng nhập đầu tiên.</p>
     </section>
   </main>
 </div>
+
 <script>
+  const API_URL = 'https://sat-hach-api.long-le19101.workers.dev';
+
   let token = '';
   let records = [];
+
   const $ = id => document.getElementById(id);
-  function callServer(fn, ...args) {
-    return new Promise((resolve,reject) => {
-      google.script.run.withSuccessHandler(resolve).withFailureHandler(e => reject(new Error(e.message || e)))[fn](...args);
-    });
+
+  // Kết nối GitHub Pages với Cloudflare Worker
+  async function callServer(fn, ...args) {
+    let response;
+
+    try {
+      response = await fetch(API_URL, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({action: fn, args: args})
+      });
+    } catch (e) {
+      throw new Error('Không kết nối được máy chủ. Bạn hãy kiểm tra mạng hoặc cấu hình Cloudflare Worker.');
+    }
+
+    let result;
+    try {
+      result = await response.json();
+    } catch (e) {
+      throw new Error('Máy chủ trả về dữ liệu không hợp lệ. Hãy kiểm tra lại Apps Script và Cloudflare Worker.');
+    }
+
+    if (!response.ok || !result.ok) {
+      throw new Error(result.error || 'Có lỗi khi kết nối máy chủ.');
+    }
+
+    return result.data;
   }
-  function msg(id,text,kind){$(id).className=kind||'';$(id).textContent=text||'';}
+
+  function msg(id,text,kind){
+    $(id).className=kind||'';
+    $(id).textContent=text||'';
+  }
+
   $('loginBtn').onclick = async () => {
-    $('loginBtn').disabled=true; msg('loginMsg','Đang kiểm tra...');
+    $('loginBtn').disabled=true;
+    msg('loginMsg','Đang kiểm tra...');
+
     try {
       const res=await callServer('login',$('pin').value);
-      token=res.token; $('loginCard').classList.add('hidden'); $('app').classList.remove('hidden'); $('logoutBtn').classList.remove('hidden');
+      token=res.token;
+      $('loginCard').classList.add('hidden');
+      $('app').classList.remove('hidden');
+      $('logoutBtn').classList.remove('hidden');
       await refresh();
-    } catch(e){msg('loginMsg',e.message,'error');}
+    } catch(e) {
+      msg('loginMsg',e.message,'error');
+    }
+
     $('loginBtn').disabled=false;
   };
-  $('pin').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginBtn').click();});
-  $('logoutBtn').onclick=async()=>{try{await callServer('logout',token);}catch(e){} token='';$('app').classList.add('hidden');$('logoutBtn').classList.add('hidden');$('loginCard').classList.remove('hidden');$('pin').value='';};
+
+  $('pin').addEventListener('keydown',e=>{
+    if(e.key==='Enter') $('loginBtn').click();
+  });
+
+  $('logoutBtn').onclick=async()=>{
+    try {
+      await callServer('logout',token);
+    } catch(e) {}
+
+    token='';
+    records=[];
+    $('app').classList.add('hidden');
+    $('logoutBtn').classList.add('hidden');
+    $('loginCard').classList.remove('hidden');
+    $('pin').value='';
+  };
+
   $('refreshBtn').onclick=refresh;
+
   $('saveBtn').onclick=async()=>{
-    $('saveBtn').disabled=true;msg('saveMsg','Đang lưu...');
-    try{
-      const res=await callServer('saveBatch',token,{sbds:$('sbds').value,vehicle:$('vehicle').value,shv:$('shv').value});
-      $('sbds').value='';msg('saveMsg','Đã ghi nhận '+res.count+' SBD.','success');await refresh();
-    }catch(e){msg('saveMsg',e.message,'error');}
+    $('saveBtn').disabled=true;
+    msg('saveMsg','Đang lưu...');
+
+    try {
+      const res=await callServer('saveBatch',token,{
+        sbds:$('sbds').value,
+        vehicle:$('vehicle').value,
+        shv:$('shv').value
+      });
+
+      $('sbds').value='';
+      msg('saveMsg','Đã ghi nhận '+res.count+' SBD.','success');
+      await refresh();
+    } catch(e) {
+      msg('saveMsg',e.message,'error');
+    }
+
     $('saveBtn').disabled=false;
   };
+
   $('eventBtn').onclick=async()=>{
-    if(!confirm('Chuyển sang đợt sát hạch mới?'))return;
-    try{await callServer('createEvent',token,$('eventId').value,$('eventName').value);$('eventId').value='';$('eventName').value='';await refresh();alert('Đã chuyển đợt sát hạch.');}
-    catch(e){alert(e.message);}
+    if(!confirm('Chuyển sang đợt sát hạch mới?')) return;
+
+    try {
+      await callServer('createEvent',token,$('eventId').value,$('eventName').value);
+      $('eventId').value='';
+      $('eventName').value='';
+      await refresh();
+      alert('Đã chuyển đợt sát hạch.');
+    } catch(e) {
+      alert(e.message);
+    }
   };
+
   $('pinBtn').onclick=async()=>{
-    try{await callServer('changePin',token,$('oldPin').value,$('newPin').value);$('oldPin').value='';$('newPin').value='';alert('Đổi PIN thành công.');}
-    catch(e){alert(e.message);}
+    try {
+      await callServer('changePin',token,$('oldPin').value,$('newPin').value);
+      $('oldPin').value='';
+      $('newPin').value='';
+      alert('Đổi PIN thành công.');
+    } catch(e) {
+      alert(e.message);
+    }
   };
+
   $('filter').addEventListener('input',renderRows);
 
   async function refresh(){
-    try{
+    try {
       const data=await callServer('getAppData',token);
-      records=data.records||[];$('eventTitle').textContent=data.eventName+' ('+data.eventId+')';
-      renderStats();renderRows();
-    }catch(e){alert(e.message);if(e.message.includes('đăng nhập'))$('logoutBtn').click();}
+      records=data.records||[];
+      $('eventTitle').textContent=data.eventName+' ('+data.eventId+')';
+      renderStats();
+      renderRows();
+    } catch(e) {
+      alert(e.message);
+      if(e.message.toLowerCase().includes('đăng nhập')) {
+        $('logoutBtn').click();
+      }
+    }
   }
+
   function renderStats(){
-    const total=records.length, pass=records.filter(r=>r.result==='PASS').length, fail=records.filter(r=>r.result==='FAIL').length, wait=total-pass-fail;
-    $('total').textContent=total;$('passed').textContent=pass;$('failed').textContent=fail;$('waiting').textContent=wait;
+    const total=records.length;
+    const pass=records.filter(r=>r.result==='PASS').length;
+    const fail=records.filter(r=>r.result==='FAIL').length;
+    const wait=total-pass-fail;
+
+    $('total').textContent=total;
+    $('passed').textContent=pass;
+    $('failed').textContent=fail;
+    $('waiting').textContent=wait;
+
     $('rates').textContent='Tỷ lệ đậu: '+(total?(pass/total*100).toFixed(1):'0')+'%  •  Tỷ lệ trượt: '+(total?(fail/total*100).toFixed(1):'0')+'%';
-    const counts={};records.forEach(r=>{const k=r.shv||'(Chưa có tên)';counts[k]=(counts[k]||0)+1;});
-    $('shvStats').innerHTML=Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([k,v])=>'<span>'+esc(k)+': <b>'+v+'</b></span>').join('')||'<span>Chưa có dữ liệu</span>';
+
+    const counts={};
+    records.forEach(r=>{
+      const k=r.shv||'(Chưa có tên)';
+      counts[k]=(counts[k]||0)+1;
+    });
+
+    $('shvStats').innerHTML=Object.entries(counts)
+      .sort((a,b)=>b[1]-a[1])
+      .map(([k,v])=>'<span>'+esc(k)+': <b>'+v+'</b></span>')
+      .join('')||'<span>Chưa có dữ liệu</span>';
   }
+
   function renderRows(){
     const q=$('filter').value.trim().toLowerCase();
-    const list=records.filter(r=>(r.sbd+' '+r.vehicle+' '+r.shv).toLowerCase().includes(q));
+
+    const list=records.filter(r=>
+      (r.sbd+' '+r.vehicle+' '+r.shv).toLowerCase().includes(q)
+    );
+
     $('empty').style.display=list.length?'none':'block';
+
     $('rows').innerHTML=list.map(r=>{
       const old=(Date.now()-new Date(r.createdAt).getTime())>3600000 && !r.result;
-      const status=r.result==='PASS'?'<span class="pill pass">ĐẬU</span>':r.result==='FAIL'?'<span class="pill fail">TRƯỢT</span>':'<span class="pill wait">'+(old?'QUÁ 1 GIỜ':'ĐANG CHỜ')+'</span>';
+
+      const status=r.result==='PASS'
+        ? '<span class="pill pass">ĐẬU</span>'
+        : r.result==='FAIL'
+          ? '<span class="pill fail">TRƯỢT</span>'
+          : '<span class="pill wait">'+(old?'QUÁ 1 GIỜ':'ĐANG CHỜ')+'</span>';
+
       const date=r.createdAt?new Date(r.createdAt).toLocaleString('vi-VN'):'';
+
       return '<tr><td><b>'+esc(r.sbd)+'</b></td><td>'+esc(r.vehicle)+'</td><td>'+esc(r.shv)+'</td><td>'+date+'</td><td>'+status+'</td><td><div class="actions"><button data-id="'+esc(r.id)+'" data-action="PASS">Đậu</button><button class="danger" data-id="'+esc(r.id)+'" data-action="FAIL">Trượt</button><button class="secondary" data-id="'+esc(r.id)+'" data-action="DELETE">Xóa</button></div></td></tr>';
     }).join('');
+
     $('rows').querySelectorAll('button[data-action]').forEach(btn=>{
       btn.addEventListener('click',()=>{
         if(btn.dataset.action==='DELETE') removeRecord(btn.dataset.id);
@@ -155,20 +316,48 @@
       });
     });
   }
+
   async function setResult(id,result){
-    const r=records.find(x=>x.id===id);if(!r)return;
+    const r=records.find(x=>x.id===id);
+    if(!r)return;
+
     const label=result==='PASS'?'ĐẬU':'TRƯỢT';
-    if(r.result && r.result!==result && !confirm('SBD '+r.sbd+' đang có kết quả '+(r.result==='PASS'?'ĐẬU':'TRƯỢT')+'. Bạn có chắc muốn sửa thành '+label+'?'))return;
-    try{await callServer('updateResult',token,id,result);await refresh();}
-    catch(e){alert(e.message);}
+
+    if(r.result && r.result!==result && !confirm(
+      'SBD '+r.sbd+' đang có kết quả '+(r.result==='PASS'?'ĐẬU':'TRƯỢT')+'. Bạn có chắc muốn sửa thành '+label+'?'
+    )) return;
+
+    try {
+      await callServer('updateResult',token,id,result);
+      await refresh();
+    } catch(e) {
+      alert(e.message);
+    }
   }
+
   async function removeRecord(id){
-    const r=records.find(x=>x.id===id);if(!r)return;
-    if(!confirm('Xóa SBD '+r.sbd+'? Bản ghi sẽ được ẩn khỏi danh sách và có thể khai báo lại.'))return;
-    try{await callServer('deleteRecord',token,id);await refresh();}
-    catch(e){alert(e.message);}
+    const r=records.find(x=>x.id===id);
+    if(!r)return;
+
+    if(!confirm('Xóa SBD '+r.sbd+'? Bản ghi sẽ được ẩn khỏi danh sách và có thể khai báo lại.')) return;
+
+    try {
+      await callServer('deleteRecord',token,id);
+      await refresh();
+    } catch(e) {
+      alert(e.message);
+    }
   }
-  function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+  function esc(s){
+    return String(s??'').replace(/[&<>"']/g,c=>({
+      '&':'&amp;',
+      '<':'&lt;',
+      '>':'&gt;',
+      '"':'&quot;',
+      "'":'&#39;'
+    }[c]));
+  }
 </script>
 </body>
 </html>
