@@ -1,248 +1,162 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Quản lý kết quả sát hạch</title>
-  <style>
-    :root{font-family:Arial,sans-serif;color:#172033;background:#f3f6fb}
-    *{box-sizing:border-box}body{margin:0;padding:16px}
-    .wrap{max-width:1100px;margin:auto}.top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-    h1{font-size:23px;margin:8px 0}.muted{color:#667085;font-size:13px}
-    .card{background:white;border:1px solid #e5eaf2;border-radius:15px;padding:16px;margin:14px 0;box-shadow:0 3px 12px #1b36500a}
-    input,textarea,button{font:inherit;border-radius:10px;padding:11px;border:1px solid #d6deea;width:100%}
-    textarea{min-height:90px;resize:vertical}button{background:#155eef;color:white;border:0;font-weight:700;cursor:pointer}
-    button.secondary{background:#edf2ff;color:#1849a9}button.danger{background:#fff0f0;color:#b42318}
-    button:disabled{opacity:.5;cursor:wait}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat{background:#f7f9fc;padding:13px;border-radius:12px}
-    .stat b{display:block;font-size:25px;margin-top:5px}.tablewrap{overflow:auto}
-    table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid #edf0f5;font-size:14px}
-    th{color:#667085;background:#fafbfc}.pill{display:inline-block;padding:5px 9px;border-radius:20px;font-weight:bold;font-size:12px}
-    .pass{background:#e7f8ee;color:#067647}.fail{background:#ffebeb;color:#b42318}.wait{background:#fff4e5;color:#b54708}
-    .actions{display:flex;gap:6px}.actions button{width:auto;padding:7px 10px;font-size:12px}
-    .hidden{display:none!important}.error{color:#b42318;margin-top:8px}.success{color:#067647;margin-top:8px}
-    .shvlist{display:flex;gap:8px;flex-wrap:wrap}.shvlist span{background:#f1f5f9;border-radius:20px;padding:7px 10px;font-size:13px}
-    .sbd-help{line-height:1.5;margin:7px 0 0}
-    @media(max-width:700px){body{padding:10px}.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}h1{font-size:20px}}
-  </style>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quản lý kết quả sát hạch</title>
+<style>
+:root{font-family:Arial,sans-serif;color:#182230;background:#f3f6fb}*{box-sizing:border-box}
+body{margin:0;padding:10px}.wrap{max-width:850px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+h1{font-size:21px;margin:7px 0}h3{margin:4px 0 12px}.muted{font-size:12px;color:#667085}
+.card{background:#fff;border:1px solid #e4e9f1;border-radius:14px;padding:13px;margin:10px 0;box-shadow:0 2px 8px #172b4d0a}
+input,textarea,button{font:inherit;border-radius:10px;padding:11px;border:1px solid #d0d8e5;width:100%;min-width:0}
+textarea{min-height:76px;resize:vertical}button{background:#155eef;color:white;border:0;font-weight:700;cursor:pointer}
+button.secondary{background:#edf2ff;color:#1849a9}button.danger{background:#fff0f0;color:#b42318}button:disabled{opacity:.55}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.stat{background:#f5f7fb;padding:9px;border-radius:10px;font-size:12px}.stat b{display:block;font-size:23px;margin-top:4px}
+.hidden{display:none!important}.error{color:#b42318}.success{color:#067647}.help{line-height:1.5;margin:7px 0}
+.shv-suggest{position:relative}.suggestions{position:absolute;z-index:10;top:100%;left:0;right:0;background:white;border:1px solid #ccd5e2;border-radius:9px;box-shadow:0 5px 16px #0002;max-height:180px;overflow:auto}
+.suggestions button{background:white;color:#172033;text-align:left;border-radius:0;border-bottom:1px solid #eee}
+.rowhead{display:grid;grid-template-columns:62px 1fr 1fr 105px;gap:6px;padding:7px 8px;background:#f2f5fa;color:#475467;font-size:11px;font-weight:bold;border-radius:8px 8px 0 0}
+.record{border:1px solid #e3e8ef;border-radius:10px;margin:7px 0;overflow:hidden;background:#fff}
+.recordline{display:grid;grid-template-columns:62px 1fr 1fr 105px;gap:6px;align-items:center;padding:9px 8px}
+.sbdlist{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.sbdlist .sbdtap{width:auto;min-width:40px;padding:8px 6px;font-size:17px;font-weight:800;background:#edf2f7;color:#344054;border:1px solid #d8e0ea}
+.sbdtap.pass{background:#d1fadf;color:#067647;border-color:#75d99a}.sbdtap.fail{background:#fee4e2;color:#b42318;border-color:#fda29b}
+.sbdtap.late{animation:blink 1s steps(2,start) infinite;background:#ffec99;color:#7a4b00;border-color:#f5c542}
+@keyframes blink{to{visibility:hidden}}
+.cell{font-size:12px;overflow-wrap:anywhere}.cell strong{display:block;font-size:13px}.cell small{color:#667085}
+.rowactions{display:flex;gap:5px;padding:0 8px 8px 77px}.rowactions button{font-size:11px;padding:7px 8px;width:auto}
+.badge{font-size:10px;border-radius:20px;padding:3px 6px;background:#fff4e5;color:#b54708}
+.dialog{position:fixed;inset:0;background:#10182888;display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.dialogbox{background:white;border-radius:16px;padding:18px;width:min(100%,360px)}.dialogbox button{margin-top:8px}
+@media(max-width:520px){body{padding:7px}.card{padding:10px;margin:8px 0}.stats{grid-template-columns:repeat(2,1fr)}.rowhead,.recordline{grid-template-columns:54px minmax(58px,1fr) minmax(72px,1fr) 82px;gap:4px}.rowhead{font-size:10px;padding:7px 5px}.recordline{padding:8px 5px}.sbdtap{font-size:16px;padding:9px 2px}.cell{font-size:11px}.cell strong{font-size:12px}.rowactions{padding-left:62px}.rowactions button{font-size:10px}}
+</style>
 </head>
-<body>
-<div class="wrap">
-  <div class="top"><div><h1>Quản lý kết quả sát hạch</h1><div class="muted">Theo dõi SBD, số xe, sát hạch viên và kết quả</div></div><button id="logoutBtn" class="secondary hidden" style="width:auto">Đăng xuất</button></div>
-
-  <section id="loginCard" class="card">
-    <h2>Đăng nhập</h2>
-    <p class="muted">Nhập mã PIN quản trị để sử dụng phần mềm.</p>
-    <div class="grid" style="grid-template-columns:1fr auto"><input id="pin" type="password" inputmode="numeric" placeholder="Mã PIN"><button id="loginBtn" style="width:auto">Đăng nhập</button></div>
-    <div id="loginMsg" class="error"></div>
-  </section>
-
-  <main id="app" class="hidden">
-    <section class="card">
-      <div class="top"><div><b id="eventTitle">Đợt sát hạch</b><div class="muted">SBD được lưu dưới dạng văn bản để giữ số 0 ở đầu.</div></div><button id="refreshBtn" class="secondary" style="width:auto">Làm mới</button></div>
-    </section>
-
-    <section class="card">
-      <h3>Nhập lượt sát hạch</h3>
-      <div class="grid">
-        <div><label>Số xe</label><input id="vehicle" placeholder="Ví dụ: 51A-12345"></div>
-        <div><label>Tên sát hạch viên (SHV)</label><input id="shv" placeholder="Nhập tên SHV"></div>
-        <div>
-          <label>Số báo danh (1–6 SBD)</label>
-          <textarea id="sbds" placeholder="Có thể đọc bằng micro bàn phím: Hạng C1, mời SBD 123 124 145 lên xe"></textarea>
-          <p class="muted sbd-help">Bạn có thể đọc cả câu bằng micro trên bàn phím. Khi ghi nhận, phần mềm tự lọc các cụm số SBD từ 1–6 chữ số và bỏ chữ/mã hạng như C1. Ví dụ: “Hạng C1, mời SBD 123 124 145 lên xe” sẽ lấy 123, 124, 145. Hãy kiểm tra ô này trước khi lưu.</p>
-          <div id="sbdParseMsg" class="muted" aria-live="polite"></div>
-        </div>
-      </div>
-      <p class="muted">Có thể nhập nhiều SBD trong một lượt, tối đa 6 số. Các SBD được tách theo khoảng trắng, dấu phẩy hoặc xuống dòng.</p>
-      <button id="saveBtn">OK – Ghi nhận lượt nhập</button><div id="saveMsg"></div>
-    </section>
-
-    <section class="card">
-      <h3>Thống kê đợt sát hạch</h3>
-      <div class="stats">
-        <div class="stat">Tổng SBD<b id="total">0</b></div>
-        <div class="stat">Đậu<b id="passed">0</b></div>
-        <div class="stat">Trượt<b id="failed">0</b></div>
-        <div class="stat">Đang chờ<b id="waiting">0</b></div>
-      </div>
-      <p id="rates" class="muted"></p>
-      <h4>Số SBD theo sát hạch viên</h4><div id="shvStats" class="shvlist"></div>
-    </section>
-
-    <section class="card">
-      <div class="top"><h3>Danh sách SBD</h3><input id="filter" placeholder="Tìm SBD, số xe hoặc SHV" style="max-width:300px"></div>
-      <div class="tablewrap"><table><thead><tr><th>SBD</th><th>Số xe</th><th>SHV</th><th>Thời điểm nhập</th><th>Kết quả</th><th>Thao tác</th></tr></thead><tbody id="rows"></tbody></table></div>
-      <div id="empty" class="muted">Chưa có SBD nào trong đợt này.</div>
-    </section>
-
-    <section class="card">
-      <h3>Quản lý đợt sát hạch</h3>
-      <div class="grid"><input id="eventId" placeholder="Mã đợt, ví dụ SAT_HACH_002"><input id="eventName" placeholder="Tên đợt sát hạch"><button id="eventBtn">Chuyển sang đợt mới</button></div>
-      <p class="muted">Đợt mới có dữ liệu riêng. Các đợt cũ vẫn được giữ nguyên trong Google Sheets.</p>
-    </section>
-
-    <section class="card">
-      <h3>Đổi mã PIN</h3>
-      <div class="grid"><input id="oldPin" type="password" inputmode="numeric" placeholder="PIN hiện tại"><input id="newPin" type="password" inputmode="numeric" placeholder="PIN mới (6–12 số)"><button id="pinBtn">Đổi PIN</button></div>
-      <p class="muted">PIN mặc định ban đầu là 123456. Hãy đổi ngay sau lần đăng nhập đầu tiên.</p>
-    </section>
-  </main>
+<body><div class="wrap">
+<div class="top"><div><h1>Quản lý kết quả sát hạch</h1><div class="muted">Theo dõi SBD • xe • sát hạch viên • kết quả</div></div><button id="logoutBtn" class="secondary hidden" style="width:auto">Đăng xuất</button></div>
+<section id="loginCard" class="card"><h3>Đăng nhập</h3><div class="grid"><input id="pin" type="password" inputmode="numeric" placeholder="Mã PIN"><button id="loginBtn">Đăng nhập</button></div><p id="loginMsg" class="error"></p></section>
+<main id="app" class="hidden">
+<section class="card"><div class="top"><div><b id="eventTitle">Đợt sát hạch</b><div class="muted">SBD lưu dạng văn bản, giữ số 0 ở đầu.</div></div><button id="refreshBtn" class="secondary" style="width:auto">Làm mới</button></div></section>
+<section class="card"><h3>Ghi nhận SBD</h3>
+<div class="grid">
+<div><label class="muted">Số xe (có thể bổ sung sau)</label><input id="vehicle" placeholder="Ví dụ: xe 01"></div>
+<div class="shv-suggest"><label class="muted">Tên SHV (có thể bổ sung sau)</label><input id="shv" autocomplete="off" placeholder="Gõ để tìm hoặc thêm SHV"><div id="shvSuggestions" class="suggestions hidden"></div></div>
 </div>
+<p class="muted help">Có thể để trống số xe hoặc SHV khi đang gấp. SBD vẫn được lưu vào hàng đợi; bạn bổ sung thông tin sau trong danh sách.</p>
+<label class="muted">SBD (1–6 số trong mỗi lượt, tối đa 6 SBD)</label>
+<textarea id="sbds" placeholder="Ví dụ: Hạng C1, mời SBD 123 124 145 lên xe"></textarea>
+<div id="parseMsg" class="muted help"></div>
+<div class="grid"><button id="saveBtn">Ghi nhận SBD</button><button id="addShvBtn" class="secondary">+ Thêm tên SHV</button></div><div id="saveMsg" class="help"></div>
+</section>
+<section class="card"><h3>Thống kê đợt sát hạch</h3><div class="stats">
+<div class="stat">Tổng SBD<b id="total">0</b></div><div class="stat">Đậu<b id="passed">0</b></div><div class="stat">Trượt<b id="failed">0</b></div><div class="stat">Đang chờ<b id="waiting">0</b></div></div><p id="rates" class="muted"></p><div id="shvStats" class="muted"></div></section>
+<section class="card"><div class="top"><h3>Danh sách SBD</h3><input id="filter" placeholder="Tìm SBD, xe, SHV" style="max-width:190px"></div>
+<div class="rowhead"><span>SBD</span><span>XE</span><span>SHV</span><span>THỜI GIAN</span></div><div id="rows"></div><div id="empty" class="muted" style="padding:12px">Chưa có SBD nào.</div>
+<p class="muted help">Chạm trực tiếp vào SBD để chọn ĐẬU hoặc TRƯỢT. SBD chờ quá 30 phút sẽ nhấp nháy vàng.</p></section>
+<section class="card"><h3>Quản lý đợt sát hạch</h3><div class="grid"><input id="eventId" placeholder="Mã đợt mới"><input id="eventName" placeholder="Tên đợt mới"></div><button id="eventBtn" style="margin-top:8px">Chuyển sang đợt mới</button></section>
+<section class="card"><h3>Đổi mã PIN</h3><div class="grid"><input id="oldPin" type="password" inputmode="numeric" placeholder="PIN hiện tại"><input id="newPin" type="password" inputmode="numeric" placeholder="PIN mới (6–12 số)"></div><button id="pinBtn" style="margin-top:8px">Đổi PIN</button></section>
+</main></div>
+<div id="resultDialog" class="dialog hidden"><div class="dialogbox"><h3 id="dialogTitle">Cập nhật kết quả</h3><p class="muted">Chọn kết quả cho SBD này:</p><button id="passBtn">ĐẬU</button><button id="failBtn" class="danger">TRƯỢT</button><button id="clearBtn" class="secondary">Xóa kết quả, đưa về chờ</button><button id="cancelDialog" class="secondary">Đóng</button></div></div>
+<div id="editDialog" class="dialog hidden"><div class="dialogbox"><h3 id="editTitle">Bổ sung thông tin</h3><label class="muted">Số xe</label><input id="editVehicle" placeholder="Nhập số xe"><label class="muted">Tên SHV</label><div class="shv-suggest"><input id="editShv" autocomplete="off" placeholder="Gõ tên SHV"><div id="editSuggestions" class="suggestions hidden"></div></div><button id="saveAssignment">Lưu thông tin</button><button id="cancelEdit" class="secondary">Đóng</button></div></div>
 <script>
-  // Giữ nguyên Worker đang kết nối với Google Sheets.
-  const API_URL = 'https://sat-hach-api.long-le19101.workers.dev';
-  let token = '';
-  let records = [];
-  const $ = id => document.getElementById(id);
-
-  async function callServer(fn, ...args) {
-    const response = await fetch(API_URL, {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({action: fn, args: args})
-    });
-    let result;
-    try { result = await response.json(); }
-    catch (e) { throw new Error('Máy chủ trả về dữ liệu không hợp lệ. Hãy kiểm tra Cloudflare Worker.'); }
-    if (!response.ok || !result.ok) throw new Error(result.error || 'Có lỗi khi kết nối máy chủ.');
-    return result.data;
-  }
-
-  function msg(id,text,kind){$(id).className=kind||'';$(id).textContent=text||'';}
-
-  // Lọc SBD từ câu nói/đoạn văn được nhập bằng micro bàn phím.
-  // Chỉ lấy cụm số độc lập; không lấy số nằm trong mã chữ-số như C1, B.01, K73.
-  function extractSBDs(rawText) {
-    const text = String(rawText || '');
-    const matches = text.match(/\d+/g) || [];
-    const found = [];
-    let searchFrom = 0;
-
-    for (const digits of matches) {
-      const index = text.indexOf(digits, searchFrom);
-      searchFrom = index + digits.length;
-      const before = index > 0 ? text[index - 1] : '';
-      const after = text[index + digits.length] || '';
-
-      // Bỏ số gắn liền với chữ cái: C1, K73, B01...
-      if (/[A-Za-zÀ-ỹ]/.test(before) || /[A-Za-zÀ-ỹ]/.test(after)) continue;
-
-      // Mỗi SBD chỉ dài từ 1 đến 6 chữ số.
-      if (digits.length >= 1 && digits.length <= 6) found.push(digits);
-    }
-
-    return found;
-  }
-
-  function prepareSBDInput() {
-    const raw = $('sbds').value;
-    const sbds = extractSBDs(raw);
-    const unique = [];
-    const seen = new Set();
-
-    sbds.forEach(sbd => {
-      if (!seen.has(sbd)) {
-        seen.add(sbd);
-        unique.push(sbd);
-      }
-    });
-
-    $('sbds').value = unique.join('\n');
-    if (!unique.length) {
-      msg('sbdParseMsg','Chưa tìm thấy SBD hợp lệ. Bạn kiểm tra lại nội dung đọc/nhập nhé.','error');
-      return null;
-    }
-
-    msg('sbdParseMsg','Đã lọc được '+unique.length+' SBD: '+unique.join(', ')+'. Vui lòng kiểm tra trước khi lưu.','success');
-    return unique;
-  }
-
-  $('loginBtn').onclick = async () => {
-    $('loginBtn').disabled=true; msg('loginMsg','Đang kiểm tra...');
-    try {
-      const res=await callServer('login',$('pin').value);
-      token=res.token; $('loginCard').classList.add('hidden'); $('app').classList.remove('hidden'); $('logoutBtn').classList.remove('hidden');
-      await refresh();
-    } catch(e){msg('loginMsg',e.message,'error');}
-    $('loginBtn').disabled=false;
-  };
-  $('pin').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginBtn').click();});
-  $('logoutBtn').onclick=async()=>{try{await callServer('logout',token);}catch(e){} token='';$('app').classList.add('hidden');$('logoutBtn').classList.add('hidden');$('loginCard').classList.remove('hidden');$('pin').value='';};
-  $('refreshBtn').onclick=refresh;
-
-  $('saveBtn').onclick=async()=>{
-    $('saveBtn').disabled=true;msg('saveMsg','Đang kiểm tra SBD...');
-    try{
-      const sbds = prepareSBDInput();
-      if (!sbds) throw new Error('Không tìm thấy SBD hợp lệ để ghi nhận.');
-      if (sbds.length > 6) throw new Error('Một lượt chỉ được ghi tối đa 6 SBD. Hiện tìm thấy '+sbds.length+' SBD.');
-      const res=await callServer('saveBatch',token,{sbds:sbds.join('\n'),vehicle:$('vehicle').value,shv:$('shv').value});
-      $('sbds').value='';msg('sbdParseMsg','','muted');
-      msg('saveMsg','Đã ghi nhận '+res.count+' SBD.','success');await refresh();
-    }catch(e){msg('saveMsg',e.message,'error');}
-    $('saveBtn').disabled=false;
-  };
-
-  $('eventBtn').onclick=async()=>{
-    if(!confirm('Chuyển sang đợt sát hạch mới?'))return;
-    try{await callServer('createEvent',token,$('eventId').value,$('eventName').value);$('eventId').value='';$('eventName').value='';await refresh();alert('Đã chuyển đợt sát hạch.');}
-    catch(e){alert(e.message);}
-  };
-  $('pinBtn').onclick=async()=>{
-    try{await callServer('changePin',token,$('oldPin').value,$('newPin').value);$('oldPin').value='';$('newPin').value='';alert('Đổi PIN thành công.');}
-    catch(e){alert(e.message);}
-  };
-  $('filter').addEventListener('input',renderRows);
-
-  async function refresh(){
-    try{
-      const data=await callServer('getAppData',token);
-      records=data.records||[];$('eventTitle').textContent=data.eventName+' ('+data.eventId+')';
-      renderStats();renderRows();
-    }catch(e){alert(e.message);if(e.message.includes('đăng nhập'))$('logoutBtn').click();}
-  }
-
-  function renderStats(){
-    const total=records.length, pass=records.filter(r=>r.result==='PASS').length, fail=records.filter(r=>r.result==='FAIL').length, wait=total-pass-fail;
-    $('total').textContent=total;$('passed').textContent=pass;$('failed').textContent=fail;$('waiting').textContent=wait;
-    $('rates').textContent='Tỷ lệ đậu: '+(total?(pass/total*100).toFixed(1):'0')+'%  •  Tỷ lệ trượt: '+(total?(fail/total*100).toFixed(1):'0')+'%';
-    const counts={};records.forEach(r=>{const k=r.shv||'(Chưa có tên)';counts[k]=(counts[k]||0)+1;});
-    $('shvStats').innerHTML=Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([k,v])=>'<span>'+esc(k)+': <b>'+v+'</b></span>').join('')||'<span>Chưa có dữ liệu</span>';
-  }
-
-  function renderRows(){
-    const q=$('filter').value.trim().toLowerCase();
-    const list=records.filter(r=>(r.sbd+' '+r.vehicle+' '+r.shv).toLowerCase().includes(q));
-    $('empty').style.display=list.length?'none':'block';
-    $('rows').innerHTML=list.map(r=>{
-      const old=(Date.now()-new Date(r.createdAt).getTime())>3600000 && !r.result;
-      const status=r.result==='PASS'?'<span class="pill pass">ĐẬU</span>':r.result==='FAIL'?'<span class="pill fail">TRƯỢT</span>':'<span class="pill wait">'+(old?'QUÁ 1 GIỜ':'ĐANG CHỜ')+'</span>';
-      const date=r.createdAt?new Date(r.createdAt).toLocaleString('vi-VN'):'';
-      return '<tr><td><b>'+esc(r.sbd)+'</b></td><td>'+esc(r.vehicle)+'</td><td>'+esc(r.shv)+'</td><td>'+date+'</td><td>'+status+'</td><td><div class="actions"><button data-id="'+esc(r.id)+'" data-action="PASS">Đậu</button><button class="danger" data-id="'+esc(r.id)+'" data-action="FAIL">Trượt</button><button class="secondary" data-id="'+esc(r.id)+'" data-action="DELETE">Xóa</button></div></td></tr>';
-    }).join('');
-    $('rows').querySelectorAll('button[data-action]').forEach(btn=>{
-      btn.addEventListener('click',()=>{
-        if(btn.dataset.action==='DELETE') removeRecord(btn.dataset.id);
-        else setResult(btn.dataset.id,btn.dataset.action);
-      });
-    });
-  }
-
-  async function setResult(id,result){
-    const r=records.find(x=>x.id===id);if(!r)return;
-    const label=result==='PASS'?'ĐẬU':'TRƯỢT';
-    if(r.result && r.result!==result && !confirm('SBD '+r.sbd+' đang có kết quả '+(r.result==='PASS'?'ĐẬU':'TRƯỢT')+'. Bạn có chắc muốn sửa thành '+label+'?'))return;
-    try{await callServer('updateResult',token,id,result);await refresh();}
-    catch(e){alert(e.message);}
-  }
-  async function removeRecord(id){
-    const r=records.find(x=>x.id===id);if(!r)return;
-    if(!confirm('Xóa SBD '+r.sbd+'? Bản ghi sẽ được ẩn khỏi danh sách và có thể khai báo lại.'))return;
-    try{await callServer('deleteRecord',token,id);await refresh();}
-    catch(e){alert(e.message);}
-  }
-  function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-</script>
-</body>
-</html>
+const API_URL='https://sat-hach-api.long-le19101.workers.dev';
+let token='',records=[],shvNames=[],selectedId='',selectedIds=[];
+const $=id=>document.getElementById(id);
+async function callServer(action,...args){
+ const res=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,args})});
+ let data;try{data=await res.json()}catch(e){throw new Error('Máy chủ trả dữ liệu không hợp lệ.')}
+ if(!res.ok||!data.ok)throw new Error(data.error||'Lỗi kết nối máy chủ.');return data.data;
+}
+function say(id,text,kind='muted'){$(id).className=kind+' help';$(id).textContent=text||''}
+function extractSBDs(raw){
+ const matches=String(raw||'').match(/\d+/g)||[],out=[];let pos=0;
+ matches.forEach(d=>{const i=String(raw).indexOf(d,pos);pos=i+d.length;const b=i?String(raw)[i-1]:'',a=String(raw)[i+d.length]||'';
+ if(/[A-Za-zÀ-ỹ]/.test(b)||/[A-Za-zÀ-ỹ]/.test(a))return;if(d.length>=1&&d.length<=6)out.push(d);});
+ return [...new Set(out)];
+}
+$('sbds').addEventListener('input',()=>{const a=extractSBDs($('sbds').value);say('parseMsg',a.length?'Nhận diện được '+a.length+' SBD: '+a.join(', '):'Chưa nhận diện được SBD.','muted');});
+function norm(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').toLowerCase().trim();}
+function wireSuggest(inputId,boxId){
+ const inp=$(inputId),box=$(boxId);
+ inp.addEventListener('input',()=>{
+  const q=norm(inp.value);if(!q){box.classList.add('hidden');return;}
+  const matches=shvNames.filter(n=>norm(n).includes(q)).slice(0,8);
+  box.innerHTML=matches.map(n=>'<button type="button">'+esc(n)+'</button>').join('');box.classList.toggle('hidden',!matches.length);
+  box.querySelectorAll('button').forEach(b=>b.onclick=()=>{inp.value=b.textContent;box.classList.add('hidden');});
+ });
+ inp.addEventListener('blur',()=>setTimeout(()=>box.classList.add('hidden'),180));
+}
+wireSuggest('shv','shvSuggestions');wireSuggest('editShv','editSuggestions');
+$('loginBtn').onclick=async()=>{try{$('loginBtn').disabled=true;const r=await callServer('login',$('pin').value);token=r.token;$('loginCard').classList.add('hidden');$('app').classList.remove('hidden');$('logoutBtn').classList.remove('hidden');await refresh();}catch(e){$('loginMsg').textContent=e.message;}finally{$('loginBtn').disabled=false;}};
+$('pin').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginBtn').click();});
+$('logoutBtn').onclick=async()=>{try{await callServer('logout',token)}catch(e){}token='';$('app').classList.add('hidden');$('logoutBtn').classList.add('hidden');$('loginCard').classList.remove('hidden');};
+$('refreshBtn').onclick=refresh;
+$('addShvBtn').onclick=async()=>{
+ const name=$('shv').value.trim();if(!name){alert('Bạn nhập tên SHV trước nhé.');return;}
+ try{const r=await callServer('addShv',token,name);shvNames=r.shvNames||shvNames;$('shv').value=r.name;say('saveMsg','Đã thêm/lưu tên SHV: '+r.name,'success');}
+ catch(e){alert(e.message);}
+};
+$('saveBtn').onclick=async()=>{
+ try{
+  const sbds=extractSBDs($('sbds').value);if(!sbds.length)throw new Error('Chưa tìm thấy SBD hợp lệ.');
+  if(sbds.length>6)throw new Error('Mỗi lượt chỉ nhập tối đa 6 SBD. Hiện có '+sbds.length+'.');
+  $('saveBtn').disabled=true;
+  const r=await callServer('saveBatch',token,{sbds:sbds.join('\n'),vehicle:$('vehicle').value,shv:$('shv').value});
+  $('sbds').value='';$('vehicle').value='';$('shv').value='';say('parseMsg','');say('saveMsg','Đã ghi nhận '+r.count+' SBD.','success');await refresh();
+ }catch(e){say('saveMsg',e.message,'error');}finally{$('saveBtn').disabled=false;}
+};
+async function refresh(){
+ try{const d=await callServer('getAppData',token);records=d.records||[];shvNames=d.shvNames||[];$('eventTitle').textContent=d.eventName+' ('+d.eventId+')';renderStats();renderRows();}
+ catch(e){alert(e.message);if(e.message.includes('Phiên đăng nhập'))$('logoutBtn').click();}
+}
+function renderStats(){
+ const t=records.length,p=records.filter(r=>r.result==='PASS').length,f=records.filter(r=>r.result==='FAIL').length;
+ $('total').textContent=t;$('passed').textContent=p;$('failed').textContent=f;$('waiting').textContent=t-p-f;
+ $('rates').textContent='Tỷ lệ đậu '+(t?(p/t*100).toFixed(1):0)+'% • Tỷ lệ trượt '+(t?(f/t*100).toFixed(1):0)+'%';
+ const c={};records.forEach(r=>{const n=r.shv||'Chưa có SHV';c[n]=(c[n]||0)+1;});
+ $('shvStats').textContent='Số SBD theo SHV: '+(Object.entries(c).map(([k,v])=>k+': '+v).join(' • ')||'Chưa có dữ liệu');
+}
+function renderRows(){
+ const q=norm($('filter').value),list=records.filter(r=>norm([r.sbd,r.vehicle,r.shv].join(' ')).includes(q));
+ const groups=new Map();
+ list.forEach(r=>{
+  const key=(r.vehicle||'∅')+'||'+(r.shv||'∅')+'||'+(r.createdAt||'');
+  if(!groups.has(key))groups.set(key,[]);
+  groups.get(key).push(r);
+ });
+ $('empty').classList.toggle('hidden',list.length>0);
+ $('rows').innerHTML=[...groups.values()].map(group=>{
+  const first=group[0],times=group.map(r=>r.createdAt?new Date(r.createdAt).getTime():0).filter(Boolean);
+  const min=times.length?new Date(Math.min(...times)).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}):'—';
+  const max=times.length?new Date(Math.max(...times)).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}):'';
+  const chips=group.map(r=>{
+   const age=Date.now()-new Date(r.createdAt).getTime(),late=!r.result&&age>30*60*1000;
+   const cls=r.result==='PASS'?'pass':r.result==='FAIL'?'fail':late?'late':'';
+   return `<button class="sbdtap ${cls}" data-result="${esc(r.id)}" title="${r.result==='PASS'?'ĐẬU':r.result==='FAIL'?'TRƯỢT':late?'Chờ quá 30 phút':'Đang chờ'}">${esc(r.sbd)}</button>`;
+  }).join('');
+  const groupIds=group.map(r=>r.id).join(',');
+  return `<div class="record"><div class="recordline">
+   <div class="cell sbdlist">${chips}</div>
+   <div class="cell"><strong>${esc(first.vehicle||'Chưa có xe')}</strong></div>
+   <div class="cell"><strong>${esc(first.shv||'Chưa có SHV')}</strong></div>
+   <div class="cell"><strong>${min}${max&&max!==min?'–'+max:''}</strong><small>${group.length} SBD</small></div>
+  </div><div class="rowactions"><button class="secondary" data-edit-group="${esc(groupIds)}">Bổ sung xe/SHV cho dòng này</button></div></div>`;
+ }).join('');
+ $('rows').querySelectorAll('[data-result]').forEach(b=>b.onclick=()=>openResult(b.dataset.result));
+ $('rows').querySelectorAll('[data-edit-group]').forEach(b=>b.onclick=()=>openEditGroup(b.dataset.editGroup.split(',')));
+}
+function openResult(id){selectedId=id;const r=records.find(x=>x.id===id);$('dialogTitle').textContent='Kết quả SBD '+r.sbd;$('resultDialog').classList.remove('hidden');}
+$('passBtn').onclick=()=>saveResult('PASS');$('failBtn').onclick=()=>saveResult('FAIL');$('clearBtn').onclick=()=>saveResult('');$('cancelDialog').onclick=()=>$('resultDialog').classList.add('hidden');
+async function saveResult(v){try{await callServer('updateResult',token,selectedId,v);$('resultDialog').classList.add('hidden');await refresh();}catch(e){alert(e.message);}}
+function openEditGroup(ids){selectedIds=ids;const group=records.filter(x=>ids.includes(x.id));$('editTitle').textContent='Bổ sung thông tin cho '+group.length+' SBD';$('editVehicle').value=group[0]?.vehicle||'';$('editShv').value=group[0]?.shv||'';$('editDialog').classList.remove('hidden');}
+$('cancelEdit').onclick=()=>$('editDialog').classList.add('hidden');
+$('saveAssignment').onclick=async()=>{
+ try{const vehicle=$('editVehicle').value.trim(),shv=$('editShv').value.trim();if(!vehicle&&!shv)throw new Error('Nhập ít nhất số xe hoặc tên SHV cần bổ sung.');
+ for(const id of selectedIds){await callServer('updateAssignment',token,id,vehicle,shv);}$('editDialog').classList.add('hidden');await refresh();}
+ catch(e){alert(e.message);}
+};
+async function removeRecord(id){const r=records.find(x=>x.id===id);if(!confirm('Xóa SBD '+r.sbd+'? Bạn có thể khai báo lại sau khi xóa.'))return;try{await callServer('deleteRecord',token,id);await refresh();}catch(e){alert(e.message);}}
+$('filter').addEventListener('input',renderRows);
+$('eventBtn').onclick=async()=>{if(!confirm('Chuyển sang đợt sát hạch mới?'))return;try{await callServer('createEvent',token,$('eventId').value,$('eventName').value);$('eventId').value='';$('eventName').value='';await refresh();alert('Đã chuyển đợt mới.');}catch(e){alert(e.message);}};
+$('pinBtn').onclick=async()=>{try{await callServer('changePin',token,$('oldPin').value,$('newPin').value);$('oldPin').value='';$('newPin').value='';alert('Đổi PIN thành công.');}catch(e){alert(e.message);}};
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+</script></body></html>
