@@ -31,12 +31,10 @@ button.secondary{background:#edf2ff;color:#1849a9}button.danger{background:#fff0
 .sbdlist{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
 .sbdlist .sbdtap{width:auto;min-width:34px;padding:5px 7px;font-size:13px;font-weight:700;background:#edf2f7;color:#344054;border:1px solid #d8e0ea}
 .sbdtap.pass{background:#d1fadf;color:#067647;border-color:#75d99a}.sbdtap.fail{background:#fee4e2;color:#b42318;border-color:#fda29b}
-.sbdtap.marked{outline:2px solid #8b5cf6;outline-offset:1px;box-shadow:0 0 0 2px #ede9fe}
-.marked-flash{display:inline-block;border:2px solid #8b5cf6;border-radius:8px;padding:3px 7px;color:#6d28d9;font-weight:800;animation:markedPulse .75s ease-in-out 4}
-@keyframes markedPulse{50%{box-shadow:0 0 0 5px #ddd6fe;background:#f5f3ff}}
+}
 .sbdtap.late{background:#fff;color:#344054;border-color:#d8e0ea;animation:none}
 .record-meta{display:flex;flex-wrap:wrap;font-size:11px;color:#475467}
-.record-meta strong{color:#182230;font-size:11px}.rowactions{display:none}
+.record-meta strong{color:#182230;font-size:11px}.rowactions{display:none}.star-list-btn{display:inline-flex;align-items:center;justify-content:center;width:25px;height:23px;padding:0;margin-left:3px;border:1px solid #ddd6fe;border-radius:7px;background:#f5f3ff;color:#7c3aed;font-size:16px;line-height:1;vertical-align:middle}
 .settings-btn{width:40px;height:40px;padding:0;border-radius:50%;font-size:20px;background:#edf2ff;color:#1849a9}
 .settings-panel{position:fixed;inset:0;background:#10182888;display:flex;align-items:center;justify-content:center;padding:14px;z-index:25}
 .settings-box{background:#fff;border-radius:16px;padding:16px;width:min(100%,460px);max-height:85vh;overflow:auto}
@@ -68,7 +66,7 @@ button.secondary{background:#edf2ff;color:#1849a9}button.danger{background:#fff0
 <button class="stat" id="statTotal">Tổng SBD<b id="total">0</b></button><button class="stat" id="statPass">Đậu<b id="passed">0</b></button><button class="stat" id="statFail">Trượt<b id="failed">0</b></button><button class="stat" id="statWait">Đang chờ<b id="waiting">0</b></button></div><p id="rates" class="muted"></p><div id="shvStats" class="muted"></div></section>
 <section class="card"><div class="top"><h3>Danh sách SBD</h3><input id="filter" placeholder="Tìm SBD, xe, SHV" style="max-width:190px"></div>
 <div id="rows"></div><div id="empty" class="muted" style="padding:12px">Chưa có SBD nào.</div>
-<p class="muted help">Chạm trực tiếp vào SBD để chọn ĐẬU hoặc TRƯỢT. SBD chờ quá 30 phút sẽ nhấp nháy vàng.</p></section>
+<p class="muted help">Chạm trực tiếp vào SBD để chọn ĐẬU hoặc TRƯỢT. SBD chờ quá 30 phút sẽ nhấp nháy vàng. <button id="markedListBtn" class="star-list-btn" type="button" title="Xem danh sách SBD đã khai báo" aria-label="Xem danh sách SBD đã khai báo">★</button></p></section>
 
 </main></div>
 <div id="settingsPanel" class="settings-panel hidden"><div class="settings-box">
@@ -106,9 +104,9 @@ function extractSBDs(raw){
  return [...new Set(out)];
 }
 $('sbds').addEventListener('input',()=>{
- const a=extractSBDs($('sbds').value),marked=a.filter(x=>markedSbd.includes(x));
+ const a=extractSBDs($('sbds').value);
  $('parseMsg').className='muted help';
- $('parseMsg').innerHTML=a.length?'Nhận diện được '+a.length+' SBD: '+a.map(x=>marked.includes(x)?'<b style="color:#7c3aed">'+x+' ★marked</b>':esc(x)).join(', ')+(marked.length?' · <span class="marked-flash">Có '+marked.length+' SBD</span>':''):'Chưa nhận diện được SBD.';
+ $('parseMsg').innerHTML=a.length?'Nhận diện được '+a.length+' SBD: '+a.map(x=>markedSbd.includes(x)?'<b style="color:#7c3aed">'+esc(x)+'</b>':esc(x)).join(', '):'Chưa nhận diện được SBD.';
 });
 function norm(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').toLowerCase().trim();}
 function wireSuggest(inputId,boxId){
@@ -167,11 +165,11 @@ $('addShvBtn').onclick=async()=>{
 };
 $('saveBtn').onclick=async()=>{
  try{
-  const sbds=extractSBDs($('sbds').value);const markedFound=sbds.filter(x=>markedSbd.includes(x));if(!sbds.length)throw new Error('Chưa tìm thấy SBD hợp lệ.');
+  const sbds=extractSBDs($('sbds').value);if(!sbds.length)throw new Error('Chưa tìm thấy SBD hợp lệ.');
   if(sbds.length>6)throw new Error('Mỗi lượt chỉ nhập tối đa 6 SBD. Hiện có '+sbds.length+'.');
   $('saveBtn').disabled=true;
   const r=await callServer('saveBatch',token,{sbds:sbds.join('\n'),vehicle:$('vehicle').value,shv:$('shv').value});
-  $('sbds').value='';$('vehicle').value='';$('shv').value='';say('parseMsg','');say('saveMsg','Đã ghi nhận '+r.count+' SBD.'+(markedFound.length?' Có '+markedFound.length+' SBD: '+markedFound.join(', '):''),'success');if(markedFound.length){$('saveMsg').classList.add('marked-flash');}await refresh();
+  $('sbds').value='';$('vehicle').value='';$('shv').value='';say('parseMsg','');say('saveMsg','Đã ghi nhận '+r.count+' SBD.','success');await refresh();
  }catch(e){say('saveMsg',e.message,'error');}finally{$('saveBtn').disabled=false;}
 };
 async function refresh(){
@@ -194,6 +192,15 @@ function showStat(kind){
  $('detailDialog').classList.remove('hidden');
 }
 $('statTotal').onclick=()=>showStat('all');$('statPass').onclick=()=>showStat('pass');$('statFail').onclick=()=>showStat('fail');$('statWait').onclick=()=>showStat('wait');$('closeDetail').onclick=()=>$('detailDialog').classList.add('hidden');
+$('markedListBtn').onclick=showMarkedSbdList;
+function showMarkedSbdList(){
+ const wanted=new Set((markedSbd||[]).map(String));
+ const list=records.filter(r=>wanted.has(String(r.sbd))).slice().sort((a,b)=>String(a.sbd).length-String(b.sbd).length||String(a.sbd).localeCompare(String(b.sbd),'en'));
+ $('detailTitle').textContent='Danh sách SBD đã khai báo ('+list.length+')';
+ $('detailList').innerHTML=list.map(r=>'<li><b style="color:#7c3aed">'+esc(r.sbd)+'</b><span>Xe: '+esc(r.vehicle||'')+' · SHV: '+esc(r.shv||'')+' · '+(r.result==='PASS'?'ĐẬU':r.result==='FAIL'?'TRƯỢT':'ĐANG CHỜ')+'</span></li>').join('')||'<li>Chưa có SBD nào trong danh sách của đợt này.</li>';
+ $('detailDialog').classList.remove('hidden');
+}
+
 function renderRows(){
  const q=norm($('filter').value),list=records.filter(r=>norm([r.sbd,r.vehicle,r.shv].join(' ')).includes(q));
  const groups=new Map();
@@ -203,7 +210,7 @@ function renderRows(){
  $('rows').innerHTML=sortedGroups.map(group=>{
   const first=group[0],time=first.createdAt?new Date(first.createdAt).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}):'';
   const sorted=group.slice().sort((a,b)=>String(a.sbd).length-String(b.sbd).length||String(a.sbd).localeCompare(String(b.sbd),'en'));
-  const chips=sorted.map(r=>{const late=!r.result&&Date.now()-new Date(r.createdAt).getTime()>1800000,base=r.result==='PASS'?'pass':r.result==='FAIL'?'fail':late?'late':'',cls=[base,markedSbd.includes(String(r.sbd))?'marked':''].filter(Boolean).join(' ');return `<button class="sbdtap ${cls}" data-result="${esc(r.id)}">${esc(r.sbd)}</button>`;}).join('');
+  const chips=sorted.map(r=>{const late=!r.result&&Date.now()-new Date(r.createdAt).getTime()>1800000,base=r.result==='PASS'?'pass':r.result==='FAIL'?'fail':late?'late':'';return `<button class="sbdtap ${base}" data-result="${esc(r.id)}">${esc(r.sbd)}</button>`;}).join('');
   const ids=group.map(r=>r.id).join(','),late=group.some(r=>!r.result&&Date.now()-new Date(r.createdAt).getTime()>1800000);
   return `<div class="record ${late?'late-record':''}"><div class="record-top"><div class="sbdlist">${chips}</div><div class="record-meta"><span>Xe:<strong>${first.vehicle?' '+esc(first.vehicle):''}</strong></span><span>SHV:<strong>${first.shv?' '+esc(first.shv):''}</strong></span><span>Giờ:<strong>${time?' '+time:''}</strong></span></div><div class="record-tools"><button class="icon-btn secondary" title="Sửa xe/SHV" data-edit-group="${esc(ids)}">✎</button><button class="icon-btn secondary" title="Thêm SBD" data-add-group="${esc(ids)}">＋</button></div></div></div>`;
  }).join('');
