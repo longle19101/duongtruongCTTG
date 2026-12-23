@@ -34,7 +34,7 @@ button.secondary{background:#edf2ff;color:#1849a9}button.danger{background:#fff0
 }
 .sbdtap.late{background:#fff;color:#344054;border-color:#d8e0ea;animation:none}
 .record-meta{display:flex;flex-wrap:wrap;font-size:11px;color:#475467}
-.record-meta strong{color:#182230;font-size:11px}.rowactions{display:none}.star-list-btn{display:inline-flex;align-items:center;justify-content:center;width:25px;height:23px;padding:0;margin-left:3px;border:1px solid #ddd6fe;border-radius:7px;background:#f5f3ff;color:#7c3aed;font-size:16px;line-height:1;vertical-align:middle}
+.record-meta strong{color:#182230;font-size:11px}.rowactions{display:none}.event-list{display:grid;gap:8px;margin:12px 0}.event-choice{width:100%;text-align:left;background:#f3f6fb;color:#26364a;border:1px solid #dce3ed;padding:12px;border-radius:10px}.event-choice.active{border-color:#2563eb;background:#eff6ff}.event-choice small{display:block;color:#64748b;margin-top:3px}\n.star-list-btn{display:inline-flex;align-items:center;justify-content:center;width:25px;height:23px;padding:0;margin-left:3px;border:1px solid #ddd6fe;border-radius:7px;background:#f5f3ff;color:#7c3aed;font-size:16px;line-height:1;vertical-align:middle}
 .settings-btn{width:40px;height:40px;padding:0;border-radius:50%;font-size:20px;background:#edf2ff;color:#1849a9}
 .settings-panel{position:fixed;inset:0;background:#10182888;display:flex;align-items:center;justify-content:center;padding:14px;z-index:25}
 .settings-box{background:#fff;border-radius:16px;padding:16px;width:min(100%,460px);max-height:85vh;overflow:auto}
@@ -71,7 +71,7 @@ button.secondary{background:#edf2ff;color:#1849a9}button.danger{background:#fff0
 </main></div>
 <div id="settingsPanel" class="settings-panel hidden"><div class="settings-box">
 <div class="top"><h3>Cài đặt</h3><button id="closeSettings" class="secondary" style="width:auto">Đóng</button></div>
-<div class="settings-section"><b>Quản lý đợt sát hạch</b><div class="grid" style="margin-top:9px"><input id="eventId" placeholder="Mã đợt mới"><input id="eventName" placeholder="Tên đợt mới"></div><button id="eventBtn" style="margin-top:8px">Chuyển sang đợt mới</button></div>
+<div class="settings-section"><b>Quản lý đợt sát hạch</b><div class="grid" style="margin-top:9px"><input id="eventId" placeholder="Mã đợt mới"><input id="eventName" placeholder="Tên đợt mới"></div><button id="eventBtn" style="margin-top:8px">Chuyển sang đợt mới</button><button id="oldEventsBtn" class="secondary" style="margin-top:8px">Xem các đợt sát hạch cũ</button></div>
 <div class="settings-section"><b>SBD của đợt đang chọn</b>
 <p class="muted">Dán danh sách SBD, mỗi SBD cách nhau bằng dấu phẩy hoặc xuống dòng. Số marked sẽ có viền tím.</p>
 <textarea id="markedInput" placeholder="Ví dụ:&#10;00123, 00124&#10;00125"></textarea>
@@ -82,7 +82,7 @@ button.secondary{background:#edf2ff;color:#1849a9}button.danger{background:#fff0
 <div class="settings-section"><b>Đổi mã PIN</b><div class="grid" style="margin-top:9px"><input id="oldPin" type="password" inputmode="numeric" placeholder="PIN hiện tại"><input id="newPin" type="password" inputmode="numeric" placeholder="PIN mới (6–12 số)"></div><button id="pinBtn" style="margin-top:8px">Đổi PIN</button></div>
 <p class="muted">Cài đặt chỉ dành cho người quản lý.</p>
 </div></div>
-<div id="resultDialog" class="dialog hidden"><div class="dialogbox"><h3 id="dialogTitle">Cập nhật kết quả</h3><p class="muted">Chọn kết quả cho SBD này:</p><button id="passBtn">ĐẬU</button><button id="failBtn" class="danger">TRƯỢT</button><button id="clearBtn" class="secondary">Xóa kết quả, đưa về chờ</button><button id="editSbdBtn" class="secondary">Sửa SBD</button><button id="deleteSbdBtn" class="danger">XÓA SBD</button><button id="cancelDialog" class="secondary">Đóng</button></div></div>
+<div id="eventsDialog" class="dialog hidden"><div class="dialogbox"><h3>Các đợt sát hạch</h3><p class="muted">Chọn một đợt để xem lại dữ liệu. Việc chuyển đợt không xóa dữ liệu của đợt hiện tại.</p><div id="eventsList" class="event-list"></div><button id="closeEvents" class="secondary">Đóng</button></div></div>\n<div id="resultDialog" class="dialog hidden"><div class="dialogbox"><h3 id="dialogTitle">Cập nhật kết quả</h3><p class="muted">Chọn kết quả cho SBD này:</p><button id="passBtn">ĐẬU</button><button id="failBtn" class="danger">TRƯỢT</button><button id="clearBtn" class="secondary">Xóa kết quả, đưa về chờ</button><button id="editSbdBtn" class="secondary">Sửa SBD</button><button id="deleteSbdBtn" class="danger">XÓA SBD</button><button id="cancelDialog" class="secondary">Đóng</button></div></div>
 <div id="detailDialog" class="dialog hidden"><div class="dialogbox"><h3 id="detailTitle">Danh sách SBD</h3><ul id="detailList" class="detail-list"></ul><button id="closeDetail" class="secondary">Đóng</button></div></div>
 <div id="editSbdDialog" class="dialog hidden"><div class="dialogbox"><h3>Chỉnh sửa SBD</h3><label class="muted">Số báo danh mới</label><input id="newSbdValue" inputmode="numeric" maxlength="6"><button id="saveSbd">Lưu SBD</button><button id="cancelSbd" class="secondary">Đóng</button></div></div>
 <div id="quickAddDialog" class="dialog hidden"><div class="dialogbox"><h3>Thêm SBD vào lượt này</h3><p class="muted" id="quickAddInfo"></p><label class="muted">SBD mới (tối đa 6 số)</label><input id="quickSbd" inputmode="numeric" maxlength="6" placeholder="Nhập SBD"><button id="saveQuickSbd">Thêm SBD</button><button id="cancelQuickSbd" class="secondary">Đóng</button></div></div>
@@ -173,7 +173,7 @@ $('saveBtn').onclick=async()=>{
  }catch(e){say('saveMsg',e.message,'error');}finally{$('saveBtn').disabled=false;}
 };
 async function refresh(){
- try{const d=await callServer('getAppData',token);records=d.records||[];shvNames=d.shvNames||[];markedSbd=d.markedSbd||[];$('eventTitle').textContent=d.eventName+' ('+d.eventId+')';renderStats();renderRows();}
+ try{const d=await callServer('getAppData',token);records=d.records||[];shvNames=d.shvNames||[];markedSbd=d.markedSbd||[];$('eventTitle').textContent=d.eventName+' ('+d.eventId+')';$('eventTitle').dataset.eventId=d.eventId;renderStats();renderRows();}
  catch(e){alert(e.message);if(e.message.includes('Phiên đăng nhập'))$('logoutBtn').click();}
 }
 function renderStats(){
@@ -239,6 +239,23 @@ async function removeRecord(id){const r=records.find(x=>x.id===id);if(!confirm('
 $('filter').addEventListener('input',renderRows);
 setInterval(()=>{if(token)renderRows();},30000);
 $('eventBtn').onclick=async()=>{if(!confirm('Chuyển sang đợt sát hạch mới?'))return;try{await callServer('createEvent',token,$('eventId').value,$('eventName').value);$('eventId').value='';$('eventName').value='';await refresh();alert('Đã chuyển đợt mới.');}catch(e){alert(e.message);}};
+$('oldEventsBtn').onclick=showEvents;
+$('closeEvents').onclick=()=>$('eventsDialog').classList.add('hidden');
+async function showEvents(){
+ try{
+  const list=await callServer('listEvents',token);
+  $('eventsList').innerHTML=(list||[]).map(e=>`<button class="event-choice ${e.id===$('eventTitle').dataset.eventId?'active':''}" data-event="${esc(e.id)}"><b>${esc(e.name)}</b><small>Mã đợt: ${esc(e.id)}</small></button>`).join('')||'<p class="muted">Chưa có đợt sát hạch nào.</p>';
+  $('eventsList').querySelectorAll('[data-event]').forEach(btn=>btn.onclick=async()=>{
+   const id=btn.dataset.event;
+   if(id===$('eventTitle').dataset.eventId){$('eventsDialog').classList.add('hidden');return;}
+   if(!confirm('Chuyển sang xem dữ liệu của đợt này?'))return;
+   try{await callServer('switchEvent',token,id);$('eventsDialog').classList.add('hidden');await refresh();$('settingsPanel').classList.add('hidden');}
+   catch(e){alert(e.message);}
+  });
+  $('eventsDialog').classList.remove('hidden');
+ }catch(e){alert(e.message);}
+}
+
 $('pinBtn').onclick=async()=>{try{await callServer('changePin',token,$('oldPin').value,$('newPin').value);if($('rememberPin').checked){localStorage.setItem(PIN_STORAGE_KEY,$('newPin').value);}$('oldPin').value='';$('newPin').value='';$('settingsPanel').classList.add('hidden');alert('Đổi PIN thành công.');}catch(e){alert(e.message);}};
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 </script></body></html>
