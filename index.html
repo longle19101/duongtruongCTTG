@@ -172,7 +172,10 @@ $('saveBtn').onclick=async()=>{
   if(sbds.length>6)throw new Error('Mỗi lượt chỉ nhập tối đa 6 SBD. Hiện có '+sbds.length+'.');
   $('saveBtn').disabled=true;
   const r=await callServer('saveBatch',token,{sbds:sbds.join('\n'),vehicle:$('vehicle').value,shv:$('shv').value});
-  $('sbds').value='';$('vehicle').value='';$('shv').value='';say('parseMsg','');say('saveMsg','Đã ghi nhận '+r.count+' SBD.','success');await refresh();
+  $('sbds').value='';$('vehicle').value='';$('shv').value='';say('parseMsg','');
+  let msg='Đã ghi nhận '+r.count+' SBD mới.';
+  if(r.duplicates&&r.duplicates.length)msg+=' Bỏ qua SBD đã có: '+r.duplicates.join(', ')+'.';
+  say('saveMsg',msg,r.count?'success':'error');await refresh();
  }catch(e){say('saveMsg',e.message,'error');}finally{$('saveBtn').disabled=false;}
 };
 async function refresh(){
