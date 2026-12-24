@@ -24,7 +24,14 @@ button.secondary{background:#edf2ff;color:#1849a9}button.danger{background:#fff0
 .suggestions button{background:white;color:#172033;text-align:left;border-radius:0;border-bottom:1px solid #eee}
 .record{border:1px solid #e3e8ef;border-radius:10px;margin:6px 0;overflow:hidden;background:#fff;padding:7px}
 .record-top{display:flex;align-items:center;gap:8px;min-width:0}.record-meta{border:0;margin:0;padding:0;gap:5px 10px;flex:1;min-width:0}.record-tools{display:flex;gap:4px;flex-shrink:0}.icon-btn{width:28px;height:28px;padding:0;border-radius:8px;font-size:15px;display:inline-flex;align-items:center;justify-content:center}.icon-btn.secondary{background:#edf2ff;color:#1849a9}.sbdlist{flex:1;min-width:0}
-.stat{cursor:pointer}.stat:focus-visible{outline:3px solid #84adff;outline-offset:2px}#rates{margin:11px 2px 8px;padding:9px 11px;background:#f8fafc;border-radius:9px;color:#475467;font-size:12px;line-height:1.5}#shvStats{padding:9px 11px;background:#f8fafc;border:1px solid #edf0f5;border-radius:9px;color:#475467;font-size:12px;line-height:1.7}.detail-list{max-height:55vh;overflow:auto;padding:0;margin:8px 0;list-style:none}.detail-list li{padding:7px 9px;border-bottom:1px solid #edf0f5;display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.stat{cursor:pointer}.stat:focus-visible{outline:3px solid #84adff;outline-offset:2px}#rates{margin:11px 2px 8px;padding:9px 11px;background:#f8fafc;border-radius:9px;color:#475467;font-size:12px;line-height:1.5}#shvStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin-top:10px}
+.shv-stat-card{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;padding:10px 12px;background:#fbfcfe;border:1px solid #e5eaf1;border-radius:10px}
+.shv-stat-name{font-size:13px;font-weight:700;color:#344054;min-width:0;overflow-wrap:anywhere}
+.shv-stat-metrics{display:flex;gap:6px;flex-shrink:0}
+.shv-stat-metric{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:54px;padding:5px 7px;background:#f0f4fa;border-radius:8px;color:#667085;font-size:10px;line-height:1.25}
+.shv-stat-metric b{font-size:15px;color:#1849a9;margin-bottom:2px}
+.shv-stat-empty{padding:10px 12px;background:#f8fafc;border:1px solid #edf0f5;border-radius:9px;color:#667085;font-size:12px}
+@media(max-width:480px){#shvStats{grid-template-columns:1fr}.shv-stat-card{padding:9px 10px}}.detail-list{max-height:55vh;overflow:auto;padding:0;margin:8px 0;list-style:none}.detail-list li{padding:7px 9px;border-bottom:1px solid #edf0f5;display:flex;justify-content:space-between;gap:8px;font-size:13px}
 
 .record.late-record{animation:borderBlink 1.1s ease-in-out infinite}
 @keyframes borderBlink{0%,100%{border-color:#e3e8ef;box-shadow:0 0 0 0 transparent}50%{border-color:#e5a000;box-shadow:0 0 0 2px #ffdf70}}
@@ -191,7 +198,15 @@ function renderStats(){
  $('total').textContent=t;$('passed').textContent=p;$('failed').textContent=f;$('waiting').textContent=t-p-f;
  $('rates').textContent='Tỷ lệ đậu '+(t?(p/t*100).toFixed(1):0)+'% • Tỷ lệ trượt '+(t?(f/t*100).toFixed(1):0)+'%';
  const shv={};records.forEach(r=>{const n=r.shv||'Chưa có SHV';if(!shv[n])shv[n]={sbd:0,rides:new Set()};shv[n].sbd++;shv[n].rides.add(String(r.createdAt||r.id));});
- $('shvStats').textContent='Thống kê SHV — '+(Object.entries(shv).map(([k,v])=>k+': '+v.sbd+' SBD / '+v.rides.size+' lượt').join(' • ')||'Chưa có dữ liệu');
+ const shvEntries=Object.entries(shv).sort((a,b)=>{
+   if(a[0]==='Chưa có SHV')return 1;if(b[0]==='Chưa có SHV')return -1;
+   return a[0].localeCompare(b[0],'vi');
+  });
+  $('shvStats').innerHTML=shvEntries.length?shvEntries.map(([name,v])=>
+   '<div class="shv-stat-card"><div class="shv-stat-name">'+esc(name)+'</div>'+
+   '<div class="shv-stat-metrics"><div class="shv-stat-metric"><b>'+v.sbd+'</b><span>SBD</span></div>'+
+   '<div class="shv-stat-metric"><b>'+v.rides.size+'</b><span>Lượt</span></div></div></div>'
+  ).join(''):'<div class="shv-stat-empty">Chưa có dữ liệu SHV.</div>';
 }
 function showStat(kind){
  let list=records.filter(r=>kind==='all'||(kind==='pass'?r.result==='PASS':kind==='fail'?r.result==='FAIL':!r.result));
