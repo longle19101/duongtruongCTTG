@@ -45,6 +45,10 @@ button.secondary{background:#edf2ff;color:#1849a9}button.danger{background:#fff0
 .dialog{position:fixed;inset:0;background:#10182888;display:flex;align-items:center;justify-content:center;padding:16px;z-index:40}
 .dialogbox{background:white;border-radius:16px;padding:18px;width:min(100%,360px)}.dialogbox button{margin-top:8px}
 @media(max-width:520px){body{padding:7px}.card{padding:10px;margin:8px 0}.stats{grid-template-columns:repeat(2,1fr);gap:7px}.stat{padding:9px 10px;font-size:12px}.stat b{font-size:23px}.sbdlist .sbdtap{font-size:12px;min-width:31px;padding:5px 6px}.record{padding:6px}.record-meta{font-size:10px;gap:4px 7px}.record-meta strong{font-size:10px}.sbdlist .sbdtap{font-size:11px;min-width:29px;padding:4px 5px}.icon-btn{width:25px;height:25px}}
+
+.duplicate-focus{outline:3px solid #dc2626!important;outline-offset:2px;animation:duplicatePulse .65s ease-in-out 0s 6}
+@keyframes duplicatePulse{0%,100%{outline-color:#dc2626;box-shadow:0 0 0 0 rgba(220,38,38,.0)}50%{outline-color:#f59e0b;box-shadow:0 0 0 5px rgba(220,38,38,.18)}}
+.quick-duplicate{color:#b91c1c;font-weight:700;margin:8px 0;min-height:20px}
 </style>
 </head>
 <body><div class="wrap">
@@ -88,7 +92,7 @@ button.secondary{background:#edf2ff;color:#1849a9}button.danger{background:#fff0
 <div id="resultDialog" class="dialog hidden"><div class="dialogbox"><h3 id="dialogTitle">Cập nhật kết quả</h3><p class="muted">Chọn kết quả cho SBD này:</p><button id="passBtn">ĐẬU</button><button id="failBtn" class="danger">TRƯỢT</button><button id="clearBtn" class="secondary">Xóa kết quả, đưa về chờ</button><button id="editSbdBtn" class="secondary">Sửa SBD</button><button id="deleteSbdBtn" class="danger">XÓA SBD</button><button id="cancelDialog" class="secondary">Đóng</button></div></div>
 <div id="detailDialog" class="dialog hidden"><div class="dialogbox"><h3 id="detailTitle">Danh sách SBD</h3><ul id="detailList" class="detail-list"></ul><button id="closeDetail" class="secondary">Đóng</button></div></div>
 <div id="editSbdDialog" class="dialog hidden"><div class="dialogbox"><h3>Chỉnh sửa SBD</h3><label class="muted">Số báo danh mới</label><input id="newSbdValue" inputmode="numeric" maxlength="6"><button id="saveSbd">Lưu SBD</button><button id="cancelSbd" class="secondary">Đóng</button></div></div>
-<div id="quickAddDialog" class="dialog hidden"><div class="dialogbox"><h3>Thêm SBD vào lượt này</h3><p class="muted" id="quickAddInfo"></p><label class="muted">SBD mới (tối đa 6 số)</label><input id="quickSbd" inputmode="numeric" maxlength="6" placeholder="Nhập SBD"><button id="saveQuickSbd">Thêm SBD</button><button id="cancelQuickSbd" class="secondary">Đóng</button></div></div>
+<div id="quickAddDialog" class="dialog hidden"><div class="dialogbox"><h3>Thêm SBD vào lượt này</h3><p class="muted" id="quickAddInfo"></p><label class="muted">SBD mới (tối đa 6 số)</label><input id="quickSbd" inputmode="numeric" maxlength="6" placeholder="Nhập SBD"><div id="quickAddMsg" class="quick-duplicate" role="status" aria-live="polite"></div><button id="saveQuickSbd">Thêm SBD</button><button id="cancelQuickSbd" class="secondary">Đóng</button></div></div>
 <div id="editDialog" class="dialog hidden"><div class="dialogbox"><h3 id="editTitle">Bổ sung thông tin</h3><label class="muted">Số xe</label><input id="editVehicle" placeholder="Nhập số xe"><label class="muted">Tên SHV</label><div class="shv-suggest"><input id="editShv" autocomplete="off" placeholder="Gõ tên SHV"><div id="editSuggestions" class="suggestions hidden"></div></div><button id="saveAssignment">Lưu thông tin</button><button id="cancelEdit" class="secondary">Đóng</button></div></div>
 <script>
 const API_URL='https://sat-hach-api.long-le19101.workers.dev';
@@ -229,9 +233,36 @@ $('editSbdBtn').onclick=()=>{const r=records.find(x=>x.id===selectedId);$('newSb
 $('cancelSbd').onclick=()=>$('editSbdDialog').classList.add('hidden');
 $('saveSbd').onclick=async()=>{const v=$('newSbdValue').value.trim();if(!/^[0-9]{1,6}$/.test(v)){alert('SBD phải gồm 1–6 chữ số.');return;}try{await callServer('updateSbd',token,selectedId,v);$('editSbdDialog').classList.add('hidden');await refresh();}catch(e){alert(e.message);}};
 $('deleteSbdBtn').onclick=async()=>{const r=records.find(x=>x.id===selectedId);if(!confirm('Xóa SBD '+r.sbd+' khỏi đợt sát hạch?'))return;try{await callServer('deleteRecord',token,selectedId);$('resultDialog').classList.add('hidden');await refresh();}catch(e){alert(e.message);}};
-function openQuickAdd(ids){selectedIds=ids;const g=records.filter(r=>ids.includes(r.id));$('quickAddInfo').textContent='Xe: '+(g[0]?.vehicle||'')+' · SHV: '+(g[0]?.shv||'')+' · Thời gian: '+(g[0]?.createdAt?new Date(g[0].createdAt).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}):'');$('quickSbd').value='';$('quickAddDialog').classList.remove('hidden');}
+function openQuickAdd(ids){selectedIds=ids;const g=records.filter(r=>ids.includes(r.id));$('quickAddInfo').textContent='Xe: '+(g[0]?.vehicle||'')+' · SHV: '+(g[0]?.shv||'')+' · Thời gian: '+(g[0]?.createdAt?new Date(g[0].createdAt).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}):'');$('quickSbd').value='';$('quickAddMsg').textContent='';$('quickAddDialog').classList.remove('hidden');}
 $('cancelQuickSbd').onclick=()=>$('quickAddDialog').classList.add('hidden');
-$('saveQuickSbd').onclick=async()=>{const sbd=$('quickSbd').value.replace(/\s+/g,'').trim();if(!/^[0-9]{1,6}$/.test(sbd)){alert('SBD phải gồm 1–6 chữ số.');return;}const g=records.find(r=>selectedIds.includes(r.id));try{await callServer('saveBatch',token,{sbds:sbd,vehicle:g?.vehicle||'',shv:g?.shv||'',createdAt:g?.createdAt||''});$('quickAddDialog').classList.add('hidden');await refresh();}catch(e){alert(e.message);}};
+function focusDuplicateSbd(sbd){
+ const target=records.find(r=>String(r.sbd)===String(sbd));
+ if(!target)return;
+ $('filter').value='';renderRows();
+ requestAnimationFrame(()=>{
+  const chip=[...$('rows').querySelectorAll('[data-result]')].find(b=>b.dataset.result===String(target.id));
+  if(!chip)return;
+  chip.scrollIntoView({behavior:'smooth',block:'center',inline:'center'});
+  chip.classList.remove('duplicate-focus');void chip.offsetWidth;chip.classList.add('duplicate-focus');
+  setTimeout(()=>chip.classList.remove('duplicate-focus'),4500);
+ });
+}
+$('saveQuickSbd').onclick=async()=>{
+ const sbd=$('quickSbd').value.replace(/\s+/g,'').trim();
+ if(!/^[0-9]{1,6}$/.test(sbd)){$('quickAddMsg').textContent='SBD phải gồm 1–6 chữ số.';return;}
+ const g=records.find(r=>selectedIds.includes(r.id));$('saveQuickSbd').disabled=true;$('quickAddMsg').textContent='';
+ try{
+  const result=await callServer('saveBatch',token,{sbds:sbd,vehicle:g?.vehicle||'',shv:g?.shv||'',createdAt:g?.createdAt||''});
+  if(result&&Array.isArray(result.duplicates)&&result.duplicates.length){
+   $('quickAddMsg').textContent='Đã trùng SBD: '+result.duplicates.join(', ')+'. SBD này chưa được thêm.';
+   focusDuplicateSbd(result.duplicates[0]);
+   return;
+  }
+  if(!result||!result.count){$('quickAddMsg').textContent='Không thêm được SBD. Vui lòng kiểm tra lại.';return;}
+  $('quickAddDialog').classList.add('hidden');await refresh();
+ }catch(e){$('quickAddMsg').textContent=e.message||'Không thể thêm SBD.';}
+ finally{$('saveQuickSbd').disabled=false;}
+};
 $('passBtn').onclick=()=>saveResult('PASS');$('failBtn').onclick=()=>saveResult('FAIL');$('clearBtn').onclick=()=>saveResult('');$('cancelDialog').onclick=()=>$('resultDialog').classList.add('hidden');
 async function saveResult(v){try{await callServer('updateResult',token,selectedId,v);$('resultDialog').classList.add('hidden');await refresh();}catch(e){alert(e.message);}}
 function openEditGroup(ids){selectedIds=ids;const group=records.filter(x=>ids.includes(x.id));$('editTitle').textContent='Bổ sung thông tin cho '+group.length+' SBD';$('editVehicle').value=group[0]?.vehicle||'';$('editShv').value=group[0]?.shv||'';$('editDialog').classList.remove('hidden');}
