@@ -34,14 +34,15 @@ button.secondary{background:#edf2ff;color:#1849a9}button.danger{background:#fff0
 }
 .sbdtap.late{background:#fff;color:#344054;border-color:#d8e0ea;animation:none}
 .record-meta{display:flex;flex-wrap:wrap;font-size:11px;color:#475467}
-.record-meta strong{color:#182230;font-size:11px}.rowactions{display:none}.event-list{display:grid;gap:8px;margin:12px 0}.event-choice{width:100%;text-align:left;background:#f3f6fb;color:#26364a;border:1px solid #dce3ed;padding:12px;border-radius:10px}.event-choice.active{border-color:#2563eb;background:#eff6ff}.event-choice small{display:block;color:#64748b;margin-top:3px}\n.star-list-btn{display:inline-flex;align-items:center;justify-content:center;width:25px;height:23px;padding:0;margin-left:3px;border:1px solid #ddd6fe;border-radius:7px;background:#f5f3ff;color:#7c3aed;font-size:16px;line-height:1;vertical-align:middle}
+.record-meta strong{color:#182230;font-size:11px}.rowactions{display:none}.event-list{display:grid;gap:8px;margin:12px 0}.event-item{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:stretch}.event-delete{width:auto;padding:8px 10px;background:#fff0f0;color:#b42318;border:1px solid #fecdca;border-radius:10px;font-size:12px}.event-choice{width:100%;text-align:left;background:#f3f6fb;color:#26364a;border:1px solid #dce3ed;padding:12px;border-radius:10px}.event-choice.active{border-color:#2563eb;background:#eff6ff}.event-choice small{display:block;color:#64748b;margin-top:3px}
+.star-list-btn{display:inline;padding:0 2px;margin-left:3px;border:0;background:transparent;color:#7c3aed;font-size:14px;line-height:1;vertical-align:middle;width:auto;min-width:0;box-shadow:none}
 .settings-btn{width:40px;height:40px;padding:0;border-radius:50%;font-size:20px;background:#edf2ff;color:#1849a9}
 .settings-panel{position:fixed;inset:0;background:#10182888;display:flex;align-items:center;justify-content:center;padding:14px;z-index:25}
 .settings-box{background:#fff;border-radius:16px;padding:16px;width:min(100%,460px);max-height:85vh;overflow:auto}
 .settings-box h3{margin:4px 0 12px}.settings-section{border:1px solid #e4e9f1;border-radius:12px;padding:11px;margin:9px 0}
 .remember{display:flex;align-items:center;gap:8px;font-size:12px;color:#475467;margin-top:10px}.remember input{width:auto}
 .badge{font-size:10px;border-radius:20px;padding:3px 6px;background:#fff4e5;color:#b54708}
-.dialog{position:fixed;inset:0;background:#10182888;display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.dialog{position:fixed;inset:0;background:#10182888;display:flex;align-items:center;justify-content:center;padding:16px;z-index:40}
 .dialogbox{background:white;border-radius:16px;padding:18px;width:min(100%,360px)}.dialogbox button{margin-top:8px}
 @media(max-width:520px){body{padding:7px}.card{padding:10px;margin:8px 0}.stats{grid-template-columns:repeat(2,1fr);gap:7px}.stat{padding:9px 10px;font-size:12px}.stat b{font-size:23px}.sbdlist .sbdtap{font-size:12px;min-width:31px;padding:5px 6px}.record{padding:6px}.record-meta{font-size:10px;gap:4px 7px}.record-meta strong{font-size:10px}.sbdlist .sbdtap{font-size:11px;min-width:29px;padding:4px 5px}.icon-btn{width:25px;height:25px}}
 </style>
@@ -66,7 +67,7 @@ button.secondary{background:#edf2ff;color:#1849a9}button.danger{background:#fff0
 <button class="stat" id="statTotal">Tổng SBD<b id="total">0</b></button><button class="stat" id="statPass">Đậu<b id="passed">0</b></button><button class="stat" id="statFail">Trượt<b id="failed">0</b></button><button class="stat" id="statWait">Đang chờ<b id="waiting">0</b></button></div><p id="rates" class="muted"></p><div id="shvStats" class="muted"></div></section>
 <section class="card"><div class="top"><h3>Danh sách SBD</h3><input id="filter" placeholder="Tìm SBD, xe, SHV" style="max-width:190px"></div>
 <div id="rows"></div><div id="empty" class="muted" style="padding:12px">Chưa có SBD nào.</div>
-<p class="muted help">Chạm trực tiếp vào SBD để chọn ĐẬU hoặc TRƯỢT. SBD chờ quá 30 phút sẽ nhấp nháy vàng. <button id="markedListBtn" class="star-list-btn" type="button" title="Xem danh sách SBD đã khai báo" aria-label="Xem danh sách SBD đã khai báo">★</button></p></section>
+<p class="muted help">Chạm trực tiếp vào SBD để chọn ĐẬU hoặc TRƯỢT. SBD chờ quá thời gian cài đặt sẽ nhấp nháy vàng. <button id="markedListBtn" class="star-list-btn" type="button" title="Xem danh sách SBD đã khai báo" aria-label="Xem danh sách SBD đã khai báo">★</button></p></section>
 
 </main></div>
 <div id="settingsPanel" class="settings-panel hidden"><div class="settings-box">
@@ -79,17 +80,19 @@ button.secondary{background:#edf2ff;color:#1849a9}button.danger{background:#fff0
 <p id="markedStatus" class="muted"></p>
 <button id="clearmarkedBtn" class="danger" style="margin-top:8px">Dọn rác – Xóa toàn bộ SBD</button>
 </div>
+<div class="settings-section"><b>Thời gian cảnh báo SBD đang chờ</b><p class="muted">Cảnh báo viền vàng khi SBD chưa có kết quả sau số phút đã chọn.</p><div class="grid"><input id="lateMinutesInput" type="number" min="1" max="1440" step="1" inputmode="numeric" placeholder="30"><button id="saveLateMinutes" class="secondary">Lưu thời gian</button></div><p class="muted">Cho phép từ 1 đến 1440 phút.</p></div>
 <div class="settings-section"><b>Đổi mã PIN</b><div class="grid" style="margin-top:9px"><input id="oldPin" type="password" inputmode="numeric" placeholder="PIN hiện tại"><input id="newPin" type="password" inputmode="numeric" placeholder="PIN mới (6–12 số)"></div><button id="pinBtn" style="margin-top:8px">Đổi PIN</button></div>
 <p class="muted">Cài đặt chỉ dành cho người quản lý.</p>
 </div></div>
-<div id="eventsDialog" class="dialog hidden"><div class="dialogbox"><h3>Các đợt sát hạch</h3><p class="muted">Chọn một đợt để xem lại dữ liệu. Việc chuyển đợt không xóa dữ liệu của đợt hiện tại.</p><div id="eventsList" class="event-list"></div><button id="closeEvents" class="secondary">Đóng</button></div></div>\n<div id="resultDialog" class="dialog hidden"><div class="dialogbox"><h3 id="dialogTitle">Cập nhật kết quả</h3><p class="muted">Chọn kết quả cho SBD này:</p><button id="passBtn">ĐẬU</button><button id="failBtn" class="danger">TRƯỢT</button><button id="clearBtn" class="secondary">Xóa kết quả, đưa về chờ</button><button id="editSbdBtn" class="secondary">Sửa SBD</button><button id="deleteSbdBtn" class="danger">XÓA SBD</button><button id="cancelDialog" class="secondary">Đóng</button></div></div>
+<div id="eventsDialog" class="dialog hidden"><div class="dialogbox"><h3>Các đợt sát hạch</h3><p class="muted">Chọn một đợt để xem lại dữ liệu. Việc chuyển đợt không xóa dữ liệu của đợt hiện tại.</p><div id="eventsList" class="event-list"></div><button id="closeEvents" class="secondary">Đóng</button></div></div>
+<div id="resultDialog" class="dialog hidden"><div class="dialogbox"><h3 id="dialogTitle">Cập nhật kết quả</h3><p class="muted">Chọn kết quả cho SBD này:</p><button id="passBtn">ĐẬU</button><button id="failBtn" class="danger">TRƯỢT</button><button id="clearBtn" class="secondary">Xóa kết quả, đưa về chờ</button><button id="editSbdBtn" class="secondary">Sửa SBD</button><button id="deleteSbdBtn" class="danger">XÓA SBD</button><button id="cancelDialog" class="secondary">Đóng</button></div></div>
 <div id="detailDialog" class="dialog hidden"><div class="dialogbox"><h3 id="detailTitle">Danh sách SBD</h3><ul id="detailList" class="detail-list"></ul><button id="closeDetail" class="secondary">Đóng</button></div></div>
 <div id="editSbdDialog" class="dialog hidden"><div class="dialogbox"><h3>Chỉnh sửa SBD</h3><label class="muted">Số báo danh mới</label><input id="newSbdValue" inputmode="numeric" maxlength="6"><button id="saveSbd">Lưu SBD</button><button id="cancelSbd" class="secondary">Đóng</button></div></div>
 <div id="quickAddDialog" class="dialog hidden"><div class="dialogbox"><h3>Thêm SBD vào lượt này</h3><p class="muted" id="quickAddInfo"></p><label class="muted">SBD mới (tối đa 6 số)</label><input id="quickSbd" inputmode="numeric" maxlength="6" placeholder="Nhập SBD"><button id="saveQuickSbd">Thêm SBD</button><button id="cancelQuickSbd" class="secondary">Đóng</button></div></div>
 <div id="editDialog" class="dialog hidden"><div class="dialogbox"><h3 id="editTitle">Bổ sung thông tin</h3><label class="muted">Số xe</label><input id="editVehicle" placeholder="Nhập số xe"><label class="muted">Tên SHV</label><div class="shv-suggest"><input id="editShv" autocomplete="off" placeholder="Gõ tên SHV"><div id="editSuggestions" class="suggestions hidden"></div></div><button id="saveAssignment">Lưu thông tin</button><button id="cancelEdit" class="secondary">Đóng</button></div></div>
 <script>
 const API_URL='https://sat-hach-api.long-le19101.workers.dev';
-let token='',records=[],shvNames=[],markedSbd=[],selectedId='',selectedIds=[];
+let token='',records=[],shvNames=[],markedSbd=[],lateMinutes=30,selectedId='',selectedIds=[];
 const $=id=>document.getElementById(id);
 async function callServer(action,...args){
  const res=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,args})});
@@ -173,7 +176,7 @@ $('saveBtn').onclick=async()=>{
  }catch(e){say('saveMsg',e.message,'error');}finally{$('saveBtn').disabled=false;}
 };
 async function refresh(){
- try{const d=await callServer('getAppData',token);records=d.records||[];shvNames=d.shvNames||[];markedSbd=d.markedSbd||[];$('eventTitle').textContent=d.eventName+' ('+d.eventId+')';$('eventTitle').dataset.eventId=d.eventId;renderStats();renderRows();}
+ try{const d=await callServer('getAppData',token);records=d.records||[];shvNames=d.shvNames||[];markedSbd=d.markedSbd||[];lateMinutes=Number(d.lateMinutes)||30;$('lateMinutesInput').value=lateMinutes;$('eventTitle').textContent=d.eventName+' ('+d.eventId+')';$('eventTitle').dataset.eventId=d.eventId;renderStats();renderRows();}
  catch(e){alert(e.message);if(e.message.includes('Phiên đăng nhập'))$('logoutBtn').click();}
 }
 function renderStats(){
@@ -210,8 +213,8 @@ function renderRows(){
  $('rows').innerHTML=sortedGroups.map(group=>{
   const first=group[0],time=first.createdAt?new Date(first.createdAt).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}):'';
   const sorted=group.slice().sort((a,b)=>String(a.sbd).length-String(b.sbd).length||String(a.sbd).localeCompare(String(b.sbd),'en'));
-  const chips=sorted.map(r=>{const late=!r.result&&Date.now()-new Date(r.createdAt).getTime()>1800000,base=r.result==='PASS'?'pass':r.result==='FAIL'?'fail':late?'late':'';return `<button class="sbdtap ${base}" data-result="${esc(r.id)}">${esc(r.sbd)}</button>`;}).join('');
-  const ids=group.map(r=>r.id).join(','),late=group.some(r=>!r.result&&Date.now()-new Date(r.createdAt).getTime()>1800000);
+  const chips=sorted.map(r=>{const late=!r.result&&Date.now()-new Date(r.createdAt).getTime()>lateMinutes*60000,base=r.result==='PASS'?'pass':r.result==='FAIL'?'fail':late?'late':'';return `<button class="sbdtap ${base}" data-result="${esc(r.id)}">${esc(r.sbd)}</button>`;}).join('');
+  const ids=group.map(r=>r.id).join(','),late=group.some(r=>!r.result&&Date.now()-new Date(r.createdAt).getTime()>lateMinutes*60000);
   return `<div class="record ${late?'late-record':''}"><div class="record-top"><div class="sbdlist">${chips}</div><div class="record-meta"><span>Xe:<strong>${first.vehicle?' '+esc(first.vehicle):''}</strong></span><span>SHV:<strong>${first.shv?' '+esc(first.shv):''}</strong></span><span>Giờ:<strong>${time?' '+time:''}</strong></span></div><div class="record-tools"><button class="icon-btn secondary" title="Sửa xe/SHV" data-edit-group="${esc(ids)}">✎</button><button class="icon-btn secondary" title="Thêm SBD" data-add-group="${esc(ids)}">＋</button></div></div></div>`;
  }).join('');
  $('rows').querySelectorAll('[data-result]').forEach(b=>b.onclick=()=>openResult(b.dataset.result));
@@ -244,7 +247,7 @@ $('closeEvents').onclick=()=>$('eventsDialog').classList.add('hidden');
 async function showEvents(){
  try{
   const list=await callServer('listEvents',token);
-  $('eventsList').innerHTML=(list||[]).map(e=>`<button class="event-choice ${e.id===$('eventTitle').dataset.eventId?'active':''}" data-event="${esc(e.id)}"><b>${esc(e.name)}</b><small>Mã đợt: ${esc(e.id)}</small></button>`).join('')||'<p class="muted">Chưa có đợt sát hạch nào.</p>';
+  $('eventsList').innerHTML=(list||[]).map(e=>`<div class="event-item"><button class="event-choice ${e.id===$('eventTitle').dataset.eventId?'active':''}" data-event="${esc(e.id)}"><b>${esc(e.name)}</b><small>Mã đợt: ${esc(e.id)}</small></button>${e.id!==$('eventTitle').dataset.eventId?`<button class="event-delete" data-delete-event="${esc(e.id)}" type="button">Xóa</button>`:''}</div>`).join('')||'<p class="muted">Chưa có đợt sát hạch nào.</p>';
   $('eventsList').querySelectorAll('[data-event]').forEach(btn=>btn.onclick=async()=>{
    const id=btn.dataset.event;
    if(id===$('eventTitle').dataset.eventId){$('eventsDialog').classList.add('hidden');return;}
@@ -252,10 +255,23 @@ async function showEvents(){
    try{await callServer('switchEvent',token,id);$('eventsDialog').classList.add('hidden');await refresh();$('settingsPanel').classList.add('hidden');}
    catch(e){alert(e.message);}
   });
+  $('eventsList').querySelectorAll('[data-delete-event]').forEach(btn=>btn.onclick=async()=>{
+   const id=btn.dataset.deleteEvent;
+   if(!confirm('Xóa đợt sát hạch '+id+'? Toàn bộ SBD của đợt này sẽ bị ẩn và danh sách SBD thường của đợt cũng bị xóa. Không thể khôi phục qua phần mềm.'))return;
+   try{await callServer('deleteEvent',token,id);await showEvents();}
+   catch(e){alert(e.message);}
+  });
   $('eventsDialog').classList.remove('hidden');
+  $('eventsDialog').style.zIndex='50';
  }catch(e){alert(e.message);}
 }
 
+$('saveLateMinutes').onclick=async()=>{
+ const n=Number($('lateMinutesInput').value);
+ if(!Number.isInteger(n)||n<1||n>1440){alert('Vui lòng nhập từ 1 đến 1440 phút.');return;}
+ try{lateMinutes=await callServer('setLateMinutes',token,n);$('lateMinutesInput').value=lateMinutes;renderRows();alert('Đã lưu thời gian cảnh báo '+lateMinutes+' phút.');}
+ catch(e){alert(e.message);}
+};
 $('pinBtn').onclick=async()=>{try{await callServer('changePin',token,$('oldPin').value,$('newPin').value);if($('rememberPin').checked){localStorage.setItem(PIN_STORAGE_KEY,$('newPin').value);}$('oldPin').value='';$('newPin').value='';$('settingsPanel').classList.add('hidden');alert('Đổi PIN thành công.');}catch(e){alert(e.message);}};
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 </script></body></html>
