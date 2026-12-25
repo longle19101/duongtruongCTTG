@@ -220,20 +220,17 @@ function showStat(kind){
 $('statTotal').onclick=()=>showStat('all');$('statPass').onclick=()=>showStat('pass');$('statFail').onclick=()=>showStat('fail');$('statWait').onclick=()=>showStat('wait');$('closeDetail').onclick=()=>$('detailDialog').classList.add('hidden');
 $('markedListBtn').onclick=showMarkedSbdList;
 function showMarkedSbdList(){
- // Danh sách đầy đủ là hợp nhất SBD đã khai báo trước trong Cài đặt
- // và các SBD đã được gọi tên/ghi nhận vào lượt xe trong đợt hiện tại.
- const bySbd=new Map();
- (markedSbd||[]).forEach(s=>{
-  const key=String(s).trim();
-  if(key)bySbd.set(key,{sbd:key,vehicle:'',shv:'',result:'',called:false});
- });
+ // Chỉ hiển thị các SBD đã khai báo trước trong mục Cài đặt.
+ // Nếu SBD đã được gọi tên trong đợt hiện tại thì lấy trạng thái từ bản ghi tương ứng.
+ const recordBySbd=new Map();
  records.forEach(r=>{
   const key=String(r.sbd).trim();
-  if(!key)return;
-  bySbd.set(key,{...r,sbd:key,called:true});
+  if(key)recordBySbd.set(key,{...r,sbd:key,called:true});
  });
- const list=[...bySbd.values()].sort((a,b)=>String(a.sbd).length-String(b.sbd).length||String(a.sbd).localeCompare(String(b.sbd),'en'));
- $('detailTitle').textContent='Tất cả SBD đã khai báo ('+list.length+')';
+ const list=[...new Set((markedSbd||[]).map(s=>String(s).trim()).filter(Boolean))]
+  .map(key=>recordBySbd.get(key)||{sbd:key,vehicle:'',shv:'',result:'',called:false})
+  .sort((a,b)=>String(a.sbd).length-String(b.sbd).length||String(a.sbd).localeCompare(String(b.sbd),'en'));
+ $('detailTitle').textContent='Danh sách SBD đã khai báo ('+list.length+')';
  $('detailList').innerHTML=list.map(r=>{
   const status=!r.called?'CHƯA THI':r.result==='PASS'?'ĐẬU':r.result==='FAIL'?'TRƯỢT':'ĐANG CHỜ';
   const cls=!r.called?'status-notcalled':r.result==='PASS'?'status-pass':r.result==='FAIL'?'status-fail':'status-wait';
