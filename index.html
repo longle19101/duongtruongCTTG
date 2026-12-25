@@ -32,6 +32,7 @@ button.secondary{background:#edf2ff;color:#1849a9}button.danger{background:#fff0
 .shv-stat-metric b{font-size:15px;color:#1849a9;margin-bottom:2px}
 .shv-stat-empty{padding:10px 12px;background:#f8fafc;border:1px solid #edf0f5;border-radius:9px;color:#667085;font-size:12px}
 @media(max-width:480px){#shvStats{grid-template-columns:1fr}.shv-stat-card{padding:9px 10px}}.detail-list{max-height:55vh;overflow:auto;padding:0;margin:8px 0;list-style:none}.detail-list li{padding:7px 9px;border-bottom:1px solid #edf0f5;display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.detail-list li{align-items:center}.declared-sbd{display:flex;flex-direction:column;gap:3px;min-width:0}.declared-sbd small{font-size:11px;color:#667085}.sbd-status{flex-shrink:0;border-radius:20px;padding:4px 8px;font-size:11px;font-weight:700;white-space:nowrap}.status-notcalled{background:#f2f4f7;color:#475467}.status-wait{background:#fff4cc;color:#946200}.status-pass{background:#d1fadf;color:#067647}.status-fail{background:#fee4e2;color:#b42318}
 
 .record.late-record{animation:borderBlink 1.1s ease-in-out infinite}
 @keyframes borderBlink{0%,100%{border-color:#e3e8ef;box-shadow:0 0 0 0 transparent}50%{border-color:#e5a000;box-shadow:0 0 0 2px #ffdf70}}
@@ -219,10 +220,26 @@ function showStat(kind){
 $('statTotal').onclick=()=>showStat('all');$('statPass').onclick=()=>showStat('pass');$('statFail').onclick=()=>showStat('fail');$('statWait').onclick=()=>showStat('wait');$('closeDetail').onclick=()=>$('detailDialog').classList.add('hidden');
 $('markedListBtn').onclick=showMarkedSbdList;
 function showMarkedSbdList(){
- const wanted=new Set((markedSbd||[]).map(String));
- const list=records.filter(r=>wanted.has(String(r.sbd))).slice().sort((a,b)=>String(a.sbd).length-String(b.sbd).length||String(a.sbd).localeCompare(String(b.sbd),'en'));
- $('detailTitle').textContent='Danh sách SBD đã khai báo ('+list.length+')';
- $('detailList').innerHTML=list.map(r=>'<li><b style="color:#7c3aed">'+esc(r.sbd)+'</b><span>Xe: '+esc(r.vehicle||'')+' · SHV: '+esc(r.shv||'')+' · '+(r.result==='PASS'?'ĐẬU':r.result==='FAIL'?'TRƯỢT':'ĐANG CHỜ')+'</span></li>').join('')||'<li>Chưa có SBD nào trong danh sách của đợt này.</li>';
+ // Danh sách đầy đủ là hợp nhất SBD đã khai báo trước trong Cài đặt
+ // và các SBD đã được gọi tên/ghi nhận vào lượt xe trong đợt hiện tại.
+ const bySbd=new Map();
+ (markedSbd||[]).forEach(s=>{
+  const key=String(s).trim();
+  if(key)bySbd.set(key,{sbd:key,vehicle:'',shv:'',result:'',called:false});
+ });
+ records.forEach(r=>{
+  const key=String(r.sbd).trim();
+  if(!key)return;
+  bySbd.set(key,{...r,sbd:key,called:true});
+ });
+ const list=[...bySbd.values()].sort((a,b)=>String(a.sbd).length-String(b.sbd).length||String(a.sbd).localeCompare(String(b.sbd),'en'));
+ $('detailTitle').textContent='Tất cả SBD đã khai báo ('+list.length+')';
+ $('detailList').innerHTML=list.map(r=>{
+  const status=!r.called?'CHƯA THI':r.result==='PASS'?'ĐẬU':r.result==='FAIL'?'TRƯỢT':'ĐANG CHỜ';
+  const cls=!r.called?'status-notcalled':r.result==='PASS'?'status-pass':r.result==='FAIL'?'status-fail':'status-wait';
+  const meta=r.called?'Xe: '+esc(r.vehicle||'Chưa bổ sung')+' · SHV: '+esc(r.shv||'Chưa bổ sung'):'Chưa được gọi tên';
+  return '<li><div class="declared-sbd"><b>'+esc(r.sbd)+'</b><small>'+meta+'</small></div><span class="sbd-status '+cls+'">'+status+'</span></li>';
+ }).join('')||'<li>Chưa có SBD nào trong danh sách của đợt này.</li>';
  $('detailDialog').classList.remove('hidden');
 }
 
