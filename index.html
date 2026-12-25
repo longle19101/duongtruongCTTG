@@ -11,7 +11,14 @@ h1{font-size:21px;margin:7px 0}h3{margin:4px 0 12px}.muted{font-size:12px;color:
 input,textarea,button{font:inherit;border-radius:10px;padding:11px;border:1px solid #d0d8e5;width:100%;min-width:0}
 textarea{min-height:76px;resize:vertical}button{background:#155eef;color:white;border:0;font-weight:700;cursor:pointer}
 button.secondary{background:#edf2ff;color:#1849a9}button.danger{background:#fff0f0;color:#b42318}button:disabled{opacity:.55}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.input-hint{margin:5px 0 8px;padding:0;color:#667085;font-size:12px}
+.input-hint summary{display:inline-flex;align-items:center;gap:5px;cursor:pointer;color:#475467;font-weight:700;padding:4px 0;list-style:none}
+.input-hint summary::-webkit-details-marker{display:none}
+.input-hint summary::after{content:"▾";font-size:11px;color:#667085}
+.input-hint[open] summary::after{content:"▴"}
+.input-hint p{margin:5px 0;line-height:1.45;padding:0 2px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .stat{background:linear-gradient(145deg,#ffffff,#f3f6fb);color:#344054;padding:11px 10px;border-radius:12px;font-size:12px;font-weight:700;border:1px solid #e4e9f1;border-top:3px solid #98a2b3;text-align:left;box-shadow:0 2px 5px #1018280a;transition:transform .15s,box-shadow .15s}
 .stat b{display:block;color:#182230;font-size:25px;line-height:1.1;margin-top:6px;font-weight:800;font-variant-numeric:tabular-nums}
 #statTotal{border-top-color:#6172f3}#statTotal b{color:#3446c8}
@@ -69,8 +76,12 @@ button.secondary{background:#edf2ff;color:#1849a9}button.danger{background:#fff0
 <div><label class="muted">Số xe (có thể bổ sung sau)</label><input id="vehicle" placeholder="Ví dụ: xe 01"></div>
 <div class="shv-suggest"><label class="muted">Tên SHV (có thể bổ sung sau)</label><input id="shv" autocomplete="off" placeholder="Gõ để tìm hoặc thêm SHV"><div id="shvSuggestions" class="suggestions hidden"></div></div>
 </div>
-<p class="muted help">Có thể để trống số xe hoặc SHV khi đang gấp. SBD vẫn được lưu vào hàng đợi; bạn bổ sung thông tin sau trong danh sách.</p>
-<label class="muted">SBD (1–6 số trong mỗi lượt, tối đa 6 SBD)</label>
+<details class="input-hint">
+<summary>ⓘ Hint – Hướng dẫn nhập SBD</summary>
+<p>Có thể để trống số xe hoặc SHV khi đang gấp. SBD vẫn được lưu vào hàng đợi; bạn bổ sung thông tin sau trong danh sách.</p>
+<p>SBD: 1–6 số trong mỗi lượt, tối đa 6 SBD.</p>
+</details>
+<label class="muted" for="sbds">Nhập SBD</label>
 <textarea id="sbds" placeholder="Ví dụ: Hạng C1, mời SBD 123 124 145 lên xe"></textarea>
 <div id="parseMsg" class="muted help"></div>
 <div class="grid"><button id="saveBtn">Ghi nhận SBD</button><button id="addShvBtn" class="secondary">+ Thêm tên SHV</button></div><div id="saveMsg" class="help"></div>
